@@ -8,7 +8,9 @@ import Footer from '@/components/Footer';
 import { useAuth } from '@/lib/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { signalerUtilisateur, bloquerUtilisateur, debloquerUtilisateur, getRelationsBlocage, MOTIFS_SIGNALEMENT } from '@/lib/moderation';
-import { notifyMissionTerminee } from '@/lib/notifications';
+import { notifyMissionTerminee, notifyReponseCandidat } from '@/lib/notifications';
+import { calculerCommission, calculerEscrowParticulier, PAIEMENT_STATUT_LABELS } from '@/lib/commission';
+import MissionPaymentModal from '@/components/MissionPaymentModal';
 
 const ADMIN_EMAIL = 'contact@job-ici.com';
 
@@ -19,6 +21,7 @@ type Conversation = {
   employeur_id: string;
   statut: string;
   created_at: string;
+  montant?: number;
   missions?: { titre: string; tarif: number; emoji: string; type: string };
   travailleur?: { nom: string; avatar_lettre: string; statut?: string };
   employeur?: { nom: string; avatar_lettre: string; statut?: string };
@@ -27,6 +30,16 @@ type Conversation = {
   non_lu?: boolean;
   lu_employeur_at?: string | null;
   lu_travailleur_at?: string | null;
+};
+
+type CandidatureRecue = {
+  id: string;
+  statut: string;
+  prix_propose: number | null;
+  mission_id: string;
+  travailleur_id: string;
+  missions?: { titre: string; emoji: string; tarif: number; est_devis: boolean; type: string; duree_mois: number | null };
+  travailleur?: { nom: string; avatar_lettre: string };
 };
 
 type Message = {
@@ -96,6 +109,21 @@ function MessagesPageInner() {
   const [offreAvecContratTemp, setOffreAvecContratTemp] = useState(false);
   const [sendingOffre, setSendingOffre] = useState(false);
   const [repondantOffreId, setRepondantOffreId] = useState<string | null>(null);
+  const [candidatures, setCandidatures] = useState<CandidatureRecue[]>([]);
+  const [traitId, setTraitId] = useState<string | null>(null);
+  const [missionPaiement, setMissionPaiement] = useState<{
+    paiement_statut: string | null;
+    montant_particulier: number | null;
+    montant_travailleur: number | null;
+  } | null>(null);
+  const [monStripeStatut, setMonStripeStatut] = useState<string | null>(null);
+  const [connectLoading, setConnectLoading] = useState(false);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [payingLoading, setPayingLoading] = useState(false);
+  const [paiementEnConfirmation, setPaiementEnConfirmation] = useState(false);
+  const [showSignaler, setShowSignaler] = useState(false);
+  const [motifLitige, setMotifLitige] = useState('');
+  const [signalerLoading, setSignalerLoading] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -161,6 +189,97 @@ function MessagesPageInner() {
     if (user) loadConversations();
   }, [user, loadConversations]);
 
+  // ── Candidatures reçues (côté employeur/particulier) ──
+  const loadCandidatures = useCallback(async () => {
+    if (!user) { setCandidatures([]); return; }
+    const { data } = await supabase
+      .from('candidatures')
+      .select('id, statut, prix_propose, travailleur_id, mission_id, missions(titre, emoji, tarif, est_devis, type, duree_mois)')
+      .eq('employeur_id', user.id)
+      .eq('statut', 'en_attente')
+      .order('created_at', { ascending: false });
+
+    if (!data) { setCandidatures([]); return; }
+
+    const ids = [...new Set(data.map((c) => c.travailleur_id).filter(Boolean))];
+    const noms: Record<string, { nom: string; avatar_lettre: string }> = {};
+    if (ids.length) {
+      const { data: profs } = await supabase.from('profiles').select('id, nom, avatar_lettre').in('id', ids);
+      (profs ?? []).forEach((p) => { noms[p.id] = p; });
+    }
+    setCandidatures((data as unknown as CandidatureRecue[]).map((c) => ({ ...c, travailleur: noms[c.travailleur_id] })));
+  }, [user]);
+
+  useEffect(() => { if (user) loadCandidatures(); }, [user, loadCandidatures]);
+
+  // Calcule + enregistre la commission Jobici sur la mission, notifie, puis
+  // affiche la confirmation finale. Particulier : acceptation immédiate, le
+  // paiement se fait séparément via le bouton « Payer et sécuriser la mission »
+  // dans la conversation (mission-paiement n'exige que statut='acceptee').
+  async function finaliserAcceptation(c: CandidatureRecue, titre: string, avecContrat: boolean, isParticulier: boolean) {
+    const estDevis = !!c.missions?.est_devis;
+    const tarif = estDevis ? (c.prix_propose ?? 0) : (c.missions?.tarif ?? c.prix_propose ?? 0);
+    const dureeMois = c.missions?.duree_mois ?? 1;
+    const commission = calculerCommission({ tarif, dureeMois, avecContrat, isParticulier });
+
+    await supabase.from('missions').update({
+      avec_contrat: isParticulier ? false : avecContrat,
+      // Particulier : la commission réelle (15% côté particulier) n'est calculée
+      // et écrite que par la fonction serveur mission-paiement, au moment du
+      // paiement — on n'écrit rien ici pour ne pas afficher un chiffre provisoire.
+      ...(isParticulier ? {} : { commission_totale: commission }),
+      statut: 'pourvue',
+      ...(estDevis && { tarif }),
+    }).eq('id', c.mission_id);
+
+    notifyReponseCandidat(c.travailleur_id, true, titre).catch(() => {});
+    supabase.functions.invoke('swift-endpoint', { body: { candidature_id: c.id, event: 'acceptation' } }).catch(() => {});
+
+    if (isParticulier) {
+      alert(`✅ Vous avez accepté ${c.travailleur?.nom || 'ce candidat'} pour « ${titre} ».\n\nOuvrez la conversation pour payer et sécuriser la mission : l'argent sera bloqué par Jobici jusqu'à ce que vous validiez la mission comme terminée.`);
+      return;
+    }
+
+    alert(`✅ Vous avez accepté ${c.travailleur?.nom || 'ce candidat'} pour « ${titre} ».\n\nCommission Jobici estimée : ${commission} €. Vous recevrez une facture prochainement.`);
+  }
+
+  async function accepterCandidature(c: CandidatureRecue) {
+    setTraitId(c.id);
+    const { error } = await supabase.from('candidatures').update({ statut: 'acceptee' }).eq('id', c.id);
+    setTraitId(null);
+    if (error) { alert(error.message); return; }
+
+    setCandidatures(prev => prev.filter(x => x.id !== c.id));
+    const titre = c.missions?.titre || 'la mission';
+
+    if (userProfile?.statut === 'employer') {
+      const avecContrat = confirm(
+        `Souhaitez-vous que Jobici rédige le contrat de travail pour cette mission ?\n\nOK = Avec contrat (20% puis 15%)\nAnnuler = Sans contrat (15% chaque mois)`
+      );
+      await finaliserAcceptation(c, titre, avecContrat, false);
+      return;
+    }
+
+    if (userProfile?.statut === 'particulier') {
+      await finaliserAcceptation(c, titre, false, true);
+      return;
+    }
+
+    notifyReponseCandidat(c.travailleur_id, true, titre).catch(() => {});
+    supabase.functions.invoke('swift-endpoint', { body: { candidature_id: c.id, event: 'acceptation' } }).catch(() => {});
+    alert(`✅ Vous avez accepté ${c.travailleur?.nom || 'ce candidat'} pour « ${titre} ».`);
+  }
+
+  async function refuserCandidature(c: CandidatureRecue) {
+    const titre = c.missions?.titre || 'la mission';
+    if (!confirm(`Refuser ${c.travailleur?.nom || 'ce candidat'} pour « ${titre} » ?`)) return;
+    setTraitId(c.id);
+    await supabase.from('candidatures').update({ statut: 'refusee' }).eq('id', c.id);
+    setTraitId(null);
+    setCandidatures(prev => prev.filter(x => x.id !== c.id));
+    notifyReponseCandidat(c.travailleur_id, false, titre).catch(() => {});
+  }
+
   // Ouvre directement la conversation ciblée par ?conv=<id> (lien depuis l'admin)
   useEffect(() => {
     if (!convParam || conversations.length === 0) return;
@@ -181,19 +300,122 @@ function MessagesPageInner() {
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
-      if (!data) { setCandId(null); setCandStatut(null); setDejaNote(false); return; }
-      setCandId(data.id);
-      setCandStatut(data.statut);
-      const { data: avisExistant } = await supabase
-        .from('avis')
-        .select('id')
-        .eq('mission_id', activeConv!.mission_id)
-        .eq('auteur_id', user!.id)
+      if (!data) { setCandId(null); setCandStatut(null); setDejaNote(false); }
+      else {
+        setCandId(data.id);
+        setCandStatut(data.statut);
+        const { data: avisExistant } = await supabase
+          .from('avis')
+          .select('id')
+          .eq('mission_id', activeConv!.mission_id)
+          .eq('auteur_id', user!.id)
+          .maybeSingle();
+        setDejaNote(!!avisExistant);
+      }
+
+      // Statut de l'escrow (missions particulier) : où est l'argent.
+      const { data: m } = await supabase
+        .from('missions')
+        .select('paiement_statut, montant_particulier, montant_travailleur')
+        .eq('id', activeConv!.mission_id)
         .maybeSingle();
-      setDejaNote(!!avisExistant);
+      setMissionPaiement(m ?? null);
+
+      const { data: p } = await supabase
+        .from('profiles')
+        .select('stripe_connect_statut')
+        .eq('id', user!.id)
+        .maybeSingle();
+      setMonStripeStatut(p?.stripe_connect_statut ?? null);
     }
     loadCandidature();
   }, [activeConv, user]);
+
+  // Le travailleur active son compte Stripe Connect pour pouvoir recevoir l'argent
+  // bloqué sur une mission particulier.
+  async function activerPaiementStripe() {
+    setConnectLoading(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const { data, error } = await supabase.functions.invoke('stripe-connect-onboarding', {
+        body: {},
+        headers: sessionData.session ? { Authorization: `Bearer ${sessionData.session.access_token}` } : undefined,
+      });
+      setConnectLoading(false);
+      const url = (data as { url?: string } | null)?.url;
+      if (error || !url) {
+        alert((data as { error?: string } | null)?.error || "Impossible d'ouvrir l'activation du compte de paiement.");
+        return;
+      }
+      window.open(url, '_blank');
+    } catch {
+      setConnectLoading(false);
+      alert("Impossible d'ouvrir l'activation du compte de paiement.");
+    }
+  }
+
+  // Après le paiement, le passage à 'bloque' arrive via le webhook Stripe
+  // (quelques secondes) — on relit la mission pendant une quinzaine de secondes
+  // en attendant, plutôt que de supposer nous-mêmes le résultat.
+  async function attendreConfirmationPaiement() {
+    if (!activeConv) return;
+    setPaiementEnConfirmation(true);
+    for (let i = 0; i < 8; i++) {
+      await new Promise(r => setTimeout(r, 2000));
+      const { data: m } = await supabase
+        .from('missions')
+        .select('paiement_statut, montant_particulier, montant_travailleur')
+        .eq('id', activeConv.mission_id)
+        .maybeSingle();
+      if (m) {
+        setMissionPaiement(m);
+        if (m.paiement_statut && m.paiement_statut !== 'en_attente_paiement') break;
+      }
+    }
+    setPaiementEnConfirmation(false);
+  }
+
+  // Le particulier paie et sécurise la mission : récupère un PaymentIntent auprès
+  // de la fonction serveur mission-paiement, puis l'encaisse via Stripe Elements.
+  // L'argent reste sur le solde Jobici jusqu'à la validation finale.
+  async function payerMission() {
+    if (!candId) return;
+    setPayingLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('mission-paiement', {
+        body: { candidature_id: candId },
+      });
+      const result = data as { client_secret?: string; error?: string } | null;
+      setPayingLoading(false);
+      if (error || !result?.client_secret) {
+        alert(result?.error || 'Réessayez plus tard.');
+        return;
+      }
+      setClientSecret(result.client_secret);
+    } catch {
+      setPayingLoading(false);
+      alert('Impossible de lancer le paiement. Réessayez.');
+    }
+  }
+
+  // Le particulier signale un problème au lieu de valider la mission : bloque le
+  // déblocage, un admin Jobici tranche.
+  async function signalerProbleme() {
+    if (!candId || !motifLitige.trim()) { alert('Décrivez le problème rencontré.'); return; }
+    setSignalerLoading(true);
+    const { data, error } = await supabase.functions.invoke('swift-endpoint', {
+      body: { candidature_id: candId, event: 'signaler_litige', motif: motifLitige.trim() },
+    });
+    setSignalerLoading(false);
+    if (error || (data as { error?: string } | null)?.error) {
+      alert((data as { error?: string } | null)?.error || "Le signalement n'a pas pu être envoyé.");
+      return;
+    }
+    setShowSignaler(false);
+    setMotifLitige('');
+    setMissionPaiement(prev => prev ? { ...prev, paiement_statut: 'en_litige' } : prev);
+    alert('⚠️ Signalé. Un administrateur Jobici va examiner la situation.');
+  }
 
   async function submitRating() {
     if (!candId) return;
@@ -448,8 +670,6 @@ function MessagesPageInner() {
     // professionnel) et un côté "prestataire" (travailleur/auto-entrepreneur),
     // dans un sens ou dans l'autre — soit le client propose une mission, soit
     // le prestataire envoie directement son devis depuis la conversation.
-    // Un particulier ne peut en revanche jamais établir de mission avec un
-    // travailleur salarié (réservé aux auto-entrepreneurs, CESU en attente DGE).
     const isDirect = !activeConv.mission_id;
     const monStatut = userProfile?.statut as string | undefined;
     const autreStatut = other?.statut;
@@ -459,11 +679,17 @@ function MessagesPageInner() {
     const paireValide =
       (estClient(monStatut) && estPrestataire(autreStatut)) ||
       (estPrestataire(monStatut) && estClient(autreStatut));
-    const paireParticulierTravailleur =
-      (monStatut === 'particulier' && autreStatut === 'worker') ||
-      (monStatut === 'worker' && autreStatut === 'particulier');
-    const peutEtablirMission = !isAdmin && isDirect && paireValide && !paireParticulierTravailleur && !offreExistante;
+    const peutEtablirMission = !isAdmin && isDirect && paireValide && !offreExistante;
     const clientEstPro = estClient(monStatut) ? monStatut === 'employer' : autreStatut === 'employer';
+    // Mission particulier↔travailleur (escrow) vs mission pro (fiche de paie, pas
+    // concernée par paiement_statut) — même logique que clientEstPro ci-dessus.
+    const missionEstParticulier = estClient(monStatut) ? monStatut === 'particulier' : autreStatut === 'particulier';
+    const paiementEnAttente = missionEstParticulier
+      && (!missionPaiement?.paiement_statut || ['en_attente_paiement', 'echec_paiement'].includes(missionPaiement.paiement_statut));
+    // Aperçu du détail avant paiement (tarif, frais Jobici 15%, total) — les
+    // montants définitifs viennent toujours de la réponse de mission-paiement.
+    const tarifPreview = activeConv.montant || activeConv.missions?.tarif || 0;
+    const previewEscrow = calculerEscrowParticulier(tarifPreview);
 
     return (
       <>
@@ -489,8 +715,16 @@ function MessagesPageInner() {
               </p>
             </div>
             {/* Seul l'employeur peut déclarer la mission terminée. Le travailleur ne
-                peut noter en retour qu'une fois que c'est fait. */}
-            {!isAdmin && isEmployeur && candStatut === 'acceptee' && !dejaNote ? (
+                peut noter en retour qu'une fois que c'est fait. Pour une mission
+                particulier à l'argent bloqué, il peut aussi signaler un problème. */}
+            {!isAdmin && isEmployeur && missionPaiement?.paiement_statut === 'bloque' && candStatut === 'acceptee' && !dejaNote && (
+              <button onClick={() => setShowSignaler(true)}
+                style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--urgent)', fontSize: 12, fontWeight: 800, fontFamily: 'inherit', flexShrink: 0 }}>
+                ⚠️ Signaler
+              </button>
+            )}
+            {!isAdmin && isEmployeur && candStatut === 'acceptee' && !dejaNote && missionPaiement?.paiement_statut !== 'en_litige'
+              && (!missionEstParticulier || missionPaiement?.paiement_statut === 'bloque') ? (
               <button onClick={() => setShowRating(true)} disabled={finishing}
                 style={{ background: 'transparent', border: 'none', cursor: finishing ? 'not-allowed' : 'pointer', color: 'var(--teal-dark, #088B78)', fontSize: 12, fontWeight: 800, fontFamily: 'inherit', flexShrink: 0 }}>
                 {finishing ? '…' : '🏁 Terminée'}
@@ -542,6 +776,87 @@ function MessagesPageInner() {
                   : '🚫 Vous ne pouvez plus échanger de messages avec cette personne.'}
               </p>
             </div>
+          )}
+
+          {/* Travailleur sans compte de paiement actif sur une mission particulier
+              acceptée : il doit l'activer avant que le particulier puisse payer. */}
+          {missionEstParticulier && !isEmployeur && candStatut === 'acceptee' && monStripeStatut !== 'actif' && (
+            <div style={{ background: 'rgba(10,191,163,0.1)', borderRadius: 10, padding: '10px 14px', margin: '10px 0', textAlign: 'center' }}>
+              <p style={{ fontSize: 12, color: 'var(--teal-dark, #088B78)', fontWeight: 700 }}>
+                💳 Configurez vos paiements pour être payé sur cette mission.
+              </p>
+              <button
+                onClick={activerPaiementStripe}
+                disabled={connectLoading}
+                style={{ marginTop: 8, padding: '8px 18px', borderRadius: 999, border: 'none', background: 'var(--teal)', color: 'var(--navy)', fontWeight: 800, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', opacity: connectLoading ? 0.6 : 1 }}
+              >
+                {connectLoading ? '…' : 'Activer mon compte de paiement'}
+              </button>
+            </div>
+          )}
+
+          {/* Statut de l'escrow sur une mission particulier : où est l'argent. */}
+          {missionPaiement?.paiement_statut === 'en_litige' ? (
+            <div style={{ background: 'rgba(232,68,90,0.1)', borderRadius: 10, padding: '10px 14px', margin: '10px 0', textAlign: 'center' }}>
+              <p style={{ fontSize: 12, color: 'var(--urgent)', fontWeight: 700 }}>
+                ⚠️ {PAIEMENT_STATUT_LABELS.en_litige} — un administrateur Jobici va trancher.
+              </p>
+            </div>
+          ) : missionPaiement?.paiement_statut === 'bloque' ? (
+            <div style={{ background: 'rgba(10,191,163,0.1)', borderRadius: 10, padding: '10px 14px', margin: '10px 0', textAlign: 'center' }}>
+              <p style={{ fontSize: 12, color: 'var(--teal-dark, #088B78)', fontWeight: 700 }}>
+                🔒 {isEmployeur
+                  ? `${missionPaiement.montant_particulier?.toFixed(2)} € payés — débloqués au travailleur une fois la mission validée.`
+                  : `${missionPaiement.montant_travailleur?.toFixed(2)} € vous attendent — débloqués une fois la mission validée par le particulier.`}
+              </p>
+            </div>
+          ) : missionPaiement?.paiement_statut === 'libere' ? (
+            <div style={{ background: 'rgba(10,191,163,0.1)', borderRadius: 10, padding: '10px 14px', margin: '10px 0', textAlign: 'center' }}>
+              <p style={{ fontSize: 12, color: 'var(--teal-dark, #088B78)', fontWeight: 700 }}>
+                ✅ {PAIEMENT_STATUT_LABELS.libere}{!isEmployeur ? ' — vers votre compte' : ''}.
+              </p>
+            </div>
+          ) : paiementEnAttente && candStatut === 'acceptee' ? (
+            <div style={{
+              background: missionPaiement?.paiement_statut === 'echec_paiement' ? 'rgba(232,68,90,0.1)' : 'rgba(10,191,163,0.1)',
+              borderRadius: 10, padding: '12px 14px', margin: '10px 0', textAlign: 'center',
+            }}>
+              {missionPaiement?.paiement_statut === 'echec_paiement' && (
+                <p style={{ fontSize: 12, color: 'var(--urgent)', fontWeight: 700, marginBottom: 6 }}>
+                  ❌ {PAIEMENT_STATUT_LABELS.echec_paiement}
+                </p>
+              )}
+              {isEmployeur ? (
+                <>
+                  <p style={{ fontSize: 12, color: 'var(--text-mid)', marginBottom: 2 }}>
+                    Tarif : {tarifPreview.toFixed(2)} €  ·  Frais Jobici (15%) : {previewEscrow.commissionTotale.toFixed(2)} €
+                  </p>
+                  <p style={{ fontSize: 14, color: 'var(--navy)', fontWeight: 800, marginBottom: 10 }}>
+                    Total à payer : {previewEscrow.montantParticulier.toFixed(2)} €
+                  </p>
+                  <button
+                    onClick={payerMission}
+                    disabled={payingLoading || paiementEnConfirmation}
+                    style={{ padding: '10px 22px', borderRadius: 999, border: 'none', background: 'var(--teal)', color: 'var(--navy)', fontWeight: 800, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', opacity: (payingLoading || paiementEnConfirmation) ? 0.6 : 1 }}
+                  >
+                    {payingLoading ? '…' : paiementEnConfirmation ? 'Paiement en cours de confirmation…' : '💳 Payer et sécuriser la mission'}
+                  </button>
+                </>
+              ) : (
+                <p style={{ fontSize: 12, color: 'var(--teal-dark, #088B78)', fontWeight: 700 }}>
+                  ⏳ {PAIEMENT_STATUT_LABELS.en_attente_paiement} — en attente du particulier.
+                </p>
+              )}
+            </div>
+          ) : null}
+
+          {clientSecret && (
+            <MissionPaymentModal
+              clientSecret={clientSecret}
+              missionId={activeConv.mission_id}
+              onClose={() => setClientSecret(null)}
+              onSuccess={() => { setClientSecret(null); attendreConfirmationPaiement(); }}
+            />
           )}
 
           <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: '16px 4px', display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -729,6 +1044,41 @@ function MessagesPageInner() {
           </div>
         )}
 
+        {showSignaler && (
+          <div style={{ position: 'fixed', inset: 0, background: 'rgba(13,31,45,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 500, padding: 16 }}>
+            <div style={{ background: 'white', borderRadius: 16, padding: 24, maxWidth: 400, width: '100%' }}>
+              <h3 style={{ fontSize: 17, fontWeight: 800, color: 'var(--navy)', marginBottom: 4 }}>
+                Signaler un problème
+              </h3>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>
+                L'argent reste bloqué, un administrateur Jobici va examiner la situation avant de décider.
+              </p>
+              <textarea
+                value={motifLitige}
+                onChange={e => setMotifLitige(e.target.value)}
+                placeholder="Décrivez le problème rencontré"
+                rows={4}
+                style={{ width: '100%', padding: '10px 12px', border: '1.5px solid var(--border)', borderRadius: 10, fontSize: 13, outline: 'none', fontFamily: 'inherit', resize: 'vertical', marginBottom: 16 }}
+              />
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button
+                  onClick={() => { setShowSignaler(false); setMotifLitige(''); }}
+                  style={{ flex: 1, padding: '12px 0', borderRadius: 999, border: '1.5px solid var(--border)', background: 'transparent', color: 'var(--text-dark)', fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}
+                >
+                  Annuler
+                </button>
+                <button
+                  onClick={signalerProbleme}
+                  disabled={signalerLoading}
+                  style={{ flex: 1, padding: '12px 0', borderRadius: 999, border: 'none', background: 'var(--urgent)', color: 'white', fontWeight: 800, fontSize: 14, cursor: signalerLoading ? 'not-allowed' : 'pointer', opacity: signalerLoading ? 0.6 : 1, fontFamily: 'inherit' }}
+                >
+                  {signalerLoading ? '…' : 'Signaler'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {showEtablirMission && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(13,31,45,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 500, padding: 16 }}>
             <div style={{ background: 'white', borderRadius: 16, padding: 24, maxWidth: 420, width: '100%', maxHeight: '85vh', overflowY: 'auto' }}>
@@ -855,6 +1205,45 @@ function MessagesPageInner() {
         <p style={{ color: 'var(--text-mid)', fontSize: 14, marginBottom: 24 }}>
           Vos conversations avec les employeurs et travailleurs.
         </p>
+
+        {candidatures.length > 0 && (
+          <div style={{ marginBottom: 28 }}>
+            <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--navy)', marginBottom: 10 }}>📥 Candidatures reçues</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {candidatures.map(c => (
+                <div key={c.id} style={{ background: 'white', borderRadius: 14, border: '1px solid var(--border)', padding: '14px 18px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div style={{ width: 42, height: 42, borderRadius: '50%', background: 'var(--cream)', border: '1px solid var(--border)', color: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 800, flexShrink: 0 }}>
+                      {c.travailleur?.avatar_lettre || (c.travailleur?.nom || '?').charAt(0).toUpperCase()}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--navy)' }}>{c.travailleur?.nom || 'Candidat'}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                        {c.missions?.emoji || '🎯'} {c.missions?.titre || 'Mission'} · {c.prix_propose ?? c.missions?.tarif ?? '—'} €
+                      </div>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
+                    <button
+                      onClick={() => refuserCandidature(c)}
+                      disabled={traitId === c.id}
+                      style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: '1.5px solid var(--border)', background: 'white', color: 'var(--text-dark)', fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', opacity: traitId === c.id ? 0.5 : 1 }}
+                    >
+                      Refuser
+                    </button>
+                    <button
+                      onClick={() => accepterCandidature(c)}
+                      disabled={traitId === c.id}
+                      style={{ flex: 1, padding: '9px 0', borderRadius: 8, border: 'none', background: 'var(--teal)', color: 'var(--navy)', fontWeight: 800, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', opacity: traitId === c.id ? 0.5 : 1 }}
+                    >
+                      {traitId === c.id ? '…' : '✓ Accepter'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {conversationsVisibles.length === 0 ? (
           <div style={{ background: 'white', borderRadius: 16, border: '1px solid var(--border)', padding: 50, textAlign: 'center' }}>

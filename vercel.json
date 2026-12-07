@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/liberer-paiements",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

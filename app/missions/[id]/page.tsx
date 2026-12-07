@@ -8,6 +8,7 @@ import Footer from '@/components/Footer';
 import MaillageLinks from '@/components/MaillageLinks';
 import { useAuth } from '@/lib/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { PAIEMENT_STATUT_LABELS } from '@/lib/commission';
 
 // ── Vacances scolaires 2025-2026 et 2026-2027 (source : service-public.fr) ──
 type VacPeriod = { debut: string; fin: string };
@@ -100,6 +101,7 @@ type Mission = {
   apres_22h: boolean | null;
   implique_alcool: boolean | null;
   conduite_engin: boolean | null;
+  paiement_statut: string | null;
 };
 
 type Employeur = {
@@ -216,13 +218,6 @@ export default function MissionDetailPage() {
     if (!userProfile?.documents_complets) {
       alert("⚠️ Vous devez déposer vos documents dans votre profil avant de postuler (carte d'identité et carte vitale).");
       router.push('/profil');
-      return;
-    }
-
-    // Les missions de particuliers sont réservées aux auto-entrepreneurs (CESU
-    // en attente DGE) : un travailleur salarié ne peut pas postuler.
-    if (isWorkerBlockedByCESU) {
-      alert('🚫 Les missions de particuliers sont réservées aux auto-entrepreneurs via le système CESU. En tant que travailleur salarié, vous pouvez postuler aux missions des professionnels.');
       return;
     }
 
@@ -344,9 +339,6 @@ export default function MissionDetailPage() {
 
   const isPro = employeur?.statut === 'employer' || employeur?.statut === 'autoentrepreneur';
   const isOwner = user?.id === mission.employeur_id;
-  // Missions de particuliers : réservées aux auto-entrepreneurs uniquement (CESU en attente DGE).
-  const isParticulierMission = employeur?.statut === 'particulier';
-  const isWorkerBlockedByCESU = userProfile?.statut === 'worker' && isParticulierMission;
 
   return (
     <>
@@ -442,8 +434,15 @@ export default function MissionDetailPage() {
         {/* ═══ INFO PAIEMENT ═══ */}
         <div style={{ background: 'var(--teal-light)', border: '1px solid var(--teal-border)', borderRadius: 14, padding: 18, marginTop: 16 }}>
           <p style={{ fontSize: 13, color: 'var(--teal-dark)', lineHeight: 1.6 }}>
-            🔒 <strong>Paiement sécurisé</strong> — Le montant est bloqué à l'acceptation et versé après validation de la mission. 0% de commission pour vous en tant que travailleur.
+            {isPro
+              ? <>💶 <strong>Paiement direct</strong> — Vous êtes réglé directement par l'employeur, selon les modalités convenues ensemble. La commission Jobici est facturée séparément.</>
+              : <>🔒 <strong>Paiement sécurisé</strong> — Une fois votre candidature acceptée, le particulier paie pour sécuriser la mission : l'argent est bloqué par Jobici et vous est reversé une fois la mission validée comme terminée.</>}
           </p>
+          {!isPro && mission.paiement_statut && (
+            <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--teal-dark)', marginTop: 8 }}>
+              {PAIEMENT_STATUT_LABELS[mission.paiement_statut] ?? mission.paiement_statut}
+            </p>
+          )}
         </div>
 
         {/* ═══ BOUTON POSTULER ═══ */}
@@ -457,16 +456,7 @@ export default function MissionDetailPage() {
           ) : userProfile?.statut === 'particulier' ? (
             <div style={{ background: 'var(--cream)', border: '1px solid var(--border)', borderRadius: 14, padding: 18, textAlign: 'center' }}>
               <p style={{ fontSize: 14, color: 'var(--text-mid)', fontWeight: 700 }}>
-                🚫 Réservé aux travailleurs et auto-entrepreneurs
-              </p>
-            </div>
-          ) : isWorkerBlockedByCESU ? (
-            <div style={{ background: '#FEE2E2', border: '1px solid #FCA5A5', borderRadius: 14, padding: 18, textAlign: 'center' }}>
-              <p style={{ fontSize: 14, color: '#991B1B', fontWeight: 700 }}>
-                🚫 Réservé aux auto-entrepreneurs
-              </p>
-              <p style={{ fontSize: 12, color: '#991B1B', marginTop: 4 }}>
-                Les missions de particuliers sont accessibles uniquement aux auto-entrepreneurs (système CESU). Postulez aux missions des professionnels !
+                🚫 Réservé aux travailleurs
               </p>
             </div>
           ) : alreadyApplied ? (

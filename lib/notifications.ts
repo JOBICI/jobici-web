@@ -24,6 +24,26 @@ async function sendPushNotification(
   });
 }
 
+// ── Notifier un travailleur d'une réponse à sa candidature ──
+export async function notifyReponseCandidat(travailleurId: string, accepte: boolean, missionTitre: string) {
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('push_token')
+    .eq('id', travailleurId)
+    .single();
+
+  if (!profile?.push_token) return;
+
+  await sendPushNotification(
+    profile.push_token,
+    accepte ? '✅ Candidature acceptée !' : '❌ Candidature refusée',
+    accepte
+      ? `Votre candidature pour "${missionTitre}" a été acceptée.`
+      : `Votre candidature pour "${missionTitre}" n'a pas été retenue.`,
+    { type: 'reponse', travailleurId, accepte }
+  );
+}
+
 // ── Notifier le travailleur que la mission est terminée : à son tour de noter ──
 export async function notifyMissionTerminee(travailleurId: string, missionTitre: string) {
   const { data: profile } = await supabase

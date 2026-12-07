@@ -58,15 +58,52 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json() as {
-      offerId: OfferId | 'mission_publication';
+      offerId: OfferId | 'mission_publication' | 'mission_escrow';
       missionId?: string;
+      candidatureId?: string;
       montant?: number;
+      montantTravailleur?: number;
       missionTitre?: string;
       promoCode?: string;
       userId?: string;
       userEmail?: string;
     };
-    const { offerId, missionId, montant, missionTitre, promoCode, userId, userEmail } = body;
+    const { offerId, missionId, candidatureId, montant, montantTravailleur, missionTitre, promoCode, userId, userEmail } = body;
+
+    // Cas spécial : paiement à l'acceptation d'un candidat par un particulier
+    // (escrow) — le particulier paie tarif×1,075, l'argent reste chez Jobici
+    // jusqu'au déblocage (voir app/api/webhook/route.ts, cas 'mission_escrow').
+    if (offerId === 'mission_escrow') {
+      if (!missionId || !candidatureId || !montant || !montantTravailleur) {
+        return NextResponse.json({ error: 'missionId, candidatureId, montant et montantTravailleur requis' }, { status: 400 });
+      }
+      const session = await stripe.checkout.sessions.create({
+        metadata: {
+          offerId: 'mission_escrow',
+          missionId,
+          candidatureId,
+          montantTravailleur: String(montantTravailleur),
+          ...(userId && { userId }),
+        },
+        success_url: `${SITE_URL}/messages?mission=payee`,
+        cancel_url: `${SITE_URL}/messages`,
+        locale: 'fr',
+        ...(userEmail && { customer_email: userEmail }),
+        mode: 'payment',
+        line_items: [{
+          price_data: {
+            currency: 'eur',
+            product_data: {
+              name: missionTitre ? `Mission : ${missionTitre}` : 'Paiement de mission',
+              description: 'Montant travailleur + commission Jobici (7,5%) — bloqué jusqu\'à validation de la mission',
+            },
+            unit_amount: Math.round(montant * 100),
+          },
+          quantity: 1,
+        }],
+      });
+      return NextResponse.json({ url: session.url });
+    }
 
     // Cas spécial : paiement de publication de mission (montant dynamique)
     if (offerId === 'mission_publication') {

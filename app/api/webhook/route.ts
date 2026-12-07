@@ -26,7 +26,55 @@ export async function POST(req: NextRequest) {
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object as Stripe.Checkout.Session;
-    const { offerId, missionId, userId } = session.metadata || {};
+    const { offerId, missionId, candidatureId, montantTravailleur, userId } = session.metadata || {};
+
+    // Paiement à l'acceptation d'un candidat par un particulier (escrow) : finalise
+    // réellement l'acceptation (jusque-là en attente de paiement) et bloque l'argent
+    // chez Jobici jusqu'à la validation de la mission. Pas de ligne user_purchases ici.
+    if (offerId === 'mission_escrow' && missionId && candidatureId) {
+      const montantParticulier = (session.amount_total ?? 0) / 100;
+      const montantTravailleurNum = Number(montantTravailleur ?? 0);
+
+      const { data: cand } = await supabaseAdmin
+        .from('candidatures')
+        .select('travailleur_id')
+        .eq('id', candidatureId)
+        .single();
+
+      await supabaseAdmin.from('candidatures').update({ statut: 'acceptee' }).eq('id', candidatureId);
+      await supabaseAdmin.from('missions').update({
+        statut: 'pourvue',
+        paiement_statut: 'bloque',
+        montant_particulier: montantParticulier,
+        montant_travailleur: montantTravailleurNum,
+        commission_totale: Math.round((montantParticulier - montantTravailleurNum) * 100) / 100,
+        paiement_bloque_at: new Date().toISOString(),
+        stripe_payment_intent_id: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id ?? null,
+      }).eq('id', missionId);
+
+      if (cand?.travailleur_id) {
+        const { data: travailleurProfile } = await supabaseAdmin
+          .from('profiles')
+          .select('push_token')
+          .eq('id', cand.travailleur_id)
+          .single();
+        if (travailleurProfile?.push_token) {
+          await fetch('https://exp.host/--/api/v2/push/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              to: travailleurProfile.push_token,
+              sound: 'default',
+              title: '✅ Candidature acceptée !',
+              body: 'Le particulier a payé — la mission est confirmée.',
+              data: { type: 'reponse', travailleurId: cand.travailleur_id, accepte: true },
+            }),
+          });
+        }
+      }
+
+      return NextResponse.json({ received: true });
+    }
 
     if (userId && offerId) {
       await supabaseAdmin.from('user_purchases').insert({
