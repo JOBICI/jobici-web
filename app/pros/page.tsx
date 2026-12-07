@@ -50,17 +50,17 @@ export default function ProsPage() {
 
         <div className="content-grid" style={{ marginTop: 80 }}>
           <div className="content-visual">
-            <span className="big-emoji">💳</span>
-            <h3>100% sécurisé</h3>
-            <p>Votre paiement est protégé du début à la fin.</p>
+            <span className="big-emoji">💶</span>
+            <h3>Simple et direct</h3>
+            <p>Vous gardez la main sur le règlement.</p>
           </div>
           <div className="content-text">
-            <h2>Paiement sécurisé via Stripe 🔒</h2>
-            <p>Le montant est bloqué automatiquement à l'acceptation de la mission. Une fois validée, il est libéré au travailleur sous 48h.</p>
+            <h2>Un règlement simple 💶</h2>
+            <p>Vous réglez directement le travailleur selon les modalités que vous convenez ensemble. Jobici facture ensuite sa commission, séparément.</p>
             <ul>
-              <li>Aucune carte stockée par Jobici</li>
-              <li>Stripe Connect (agréé Banque Centrale Irlande)</li>
-              <li>Facture automatique à chaque mission</li>
+              <li>Aucune carte bancaire stockée par Jobici</li>
+              <li>Pas de frais cachés ni d&apos;abonnement obligatoire</li>
+              <li>Facture envoyée après chaque mission</li>
               <li>Conforme RGPD</li>
             </ul>
           </div>

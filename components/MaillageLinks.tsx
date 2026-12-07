@@ -4,7 +4,6 @@ import Link from 'next/link';
 // Composant présentationnel (sans hook) → utilisable dans les pages client comme serveur.
 const ALL_LINKS = [
   { href: '/missions',           label: 'Toutes les missions',            emoji: '🔎' },
-  { href: '/auto-entrepreneurs', label: 'Trouver un auto-entrepreneur',   emoji: '🧾' },
   { href: '/publier-mission',    label: 'Publier une mission',            emoji: '📋' },
   { href: '/pros',               label: 'Recruter du personnel',          emoji: '💼' },
   { href: '/travailleurs',       label: 'Trouver un job étudiant',        emoji: '🎓' },

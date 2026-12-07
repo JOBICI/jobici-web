@@ -8,26 +8,43 @@ import MissionCard from '@/components/MissionCard';
 import MaillageLinks from '@/components/MaillageLinks';
 import { supabase, type Mission } from '@/lib/supabase';
 
-const FILTERS = [
-  { id: 'all',          label: 'Tout' },
-  { id: 'urgent',       label: '⚡ Urgent' },
-  { id: 'menage',       label: '🧹 Ménage' },
-  { id: 'jardinage',    label: '🌿 Jardinage' },
-  { id: 'garde',        label: '👶 Garde d\'enfants' },
-  { id: 'demenagement', label: '📦 Déménagement' },
-  { id: 'bricolage',    label: '🔧 Bricolage' },
-  { id: 'livraison',    label: '🛵 Livraison' },
-  { id: 'cours',        label: '📚 Cours particuliers' },
-  { id: 'vente',        label: '🛍️ Vente' },
+const RECRUITER_BENEFITS = [
+  { n: 1, e: '⏱️', t: 'Gagnez du temps', d: 'Publiez votre mission et recevez des candidatures rapidement, sans passer des heures à chercher la bonne personne.' },
+  { n: 2, e: '📋', t: 'Zéro contrainte administrative', d: 'Jobici simplifie les démarches liées à l\'embauche ponctuelle : vous vous concentrez sur votre activité.' },
+  { n: 3, e: '⭐', t: 'Des profils motivés', d: 'Un système de points et de niveaux valorise les jeunes les plus sérieux, faciles à repérer en un coup d\'œil.' },
 ];
 
-type AEProfile = { id: string; nom: string; ville: string | null; metier: string | null; avatar_lettre: string | null; note_moyenne: number | null };
+const WORKER_BENEFITS = [
+  { n: 1, e: '🕒', t: 'Missions flexibles', d: 'Choisissez des missions ponctuelles compatibles avec vos études ou votre activité, quand vous le souhaitez.' },
+  { n: 2, e: '⭐', t: 'Progressez et soyez remarqué', d: 'Un système de points et de niveaux met en valeur votre sérieux auprès des recruteurs, pour décrocher plus facilement de nouvelles missions.' },
+];
 
 export default function Home() {
   const [missions, setMissions] = useState<Mission[]>([]);
   const [loading, setLoading]   = useState(true);
-  const [activeFilter, setActiveFilter] = useState('all');
-  const [autoEntrepreneurs, setAutoEntrepreneurs] = useState<AEProfile[]>([]);
+  const [audience, setAudience] = useState<'mission' | 'recrute'>('mission');
+  const [activeStep, setActiveStep] = useState(1);
+  const [autoplay, setAutoplay] = useState(true);
+
+  const stepCount = audience === 'mission' ? WORKER_BENEFITS.length : RECRUITER_BENEFITS.length;
+
+  useEffect(() => {
+    setActiveStep(1);
+    setAutoplay(true);
+  }, [audience]);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const id = setInterval(() => {
+      setActiveStep(prev => (prev % stepCount) + 1);
+    }, 3500);
+    return () => clearInterval(id);
+  }, [autoplay, stepCount]);
+
+  function selectStep(n: number) {
+    setAutoplay(false);
+    setActiveStep(n);
+  }
 
   useEffect(() => {
     async function loadMissions() {
@@ -41,46 +58,12 @@ export default function Home() {
       setLoading(false);
     }
 
-    async function loadAE() {
-      const { data: packs } = await supabase
-        .from('user_purchases')
-        .select('user_id')
-        .eq('offer_id', 'pack_visibilite_auto')
-        .eq('status', 'active');
-
-      if (!packs || packs.length === 0) return;
-      const ids = packs.map((p: { user_id: string }) => p.user_id);
-
-      const { data } = await supabase
-        .from('profiles')
-        .select('id, nom, ville, metier, avatar_lettre, note_moyenne')
-        .eq('statut', 'autoentrepreneur')
-        .in('id', ids)
-        .limit(6);
-
-      if (data) setAutoEntrepreneurs(data as AEProfile[]);
-    }
-
     loadMissions();
-    loadAE();
   }, []);
 
-  const filtered = missions.filter(m => {
-    if (activeFilter === 'all') return true;
-    if (activeFilter === 'urgent') return m.est_urgent;
-    const titre = (m.titre || '').toLowerCase();
-    const map: Record<string, string[]> = {
-      menage:       ['ménage', 'nettoy'],
-      jardinage:    ['jardin', 'tonte', 'pelouse'],
-      garde:        ['garde', 'enfant', 'baby'],
-      demenagement: ['démén', 'demenagement', 'transport'],
-      bricolage:    ['bricolage', 'monta', 'peintur'],
-      livraison:    ['livr', 'course'],
-      cours:        ['cours', 'soutien', 'révi'],
-      vente:        ['vente', 'vendeur', 'boutique'],
-    };
-    return (map[activeFilter] || []).some(kw => titre.includes(kw));
-  });
+  const benefitsContent = audience === 'mission'
+    ? { title: 'Pourquoi travailler avec Jobici ?', subtitle: 'Trois bonnes raisons de trouver votre prochaine mission ici.', items: WORKER_BENEFITS }
+    : { title: 'Pourquoi recruter avec Jobici ?', subtitle: 'Trois bonnes raisons de nous confier votre recrutement ponctuel.', items: RECRUITER_BENEFITS };
 
   return (
     <>
@@ -89,91 +72,118 @@ export default function Home() {
       {/* HERO MINI */}
       <section className="hero-mini">
         <div className="container">
-          <h1>Trouvez votre mission <span className="teal-text">près de chez vous</span> 🎯</h1>
+          <div className="audience-toggle">
+            <button
+              className={`audience-btn ${audience === 'mission' ? 'active' : ''}`}
+              onClick={() => setAudience('mission')}
+            >
+              🎓 Je cherche une mission
+            </button>
+            <button
+              className={`audience-btn ${audience === 'recrute' ? 'active' : ''}`}
+              onClick={() => setAudience('recrute')}
+            >
+              🏪 Je veux recruter
+            </button>
+          </div>
 
-          <div className="categories-scroll">
-            {FILTERS.map(f => (
-              <button
-                key={f.id}
-                className={`cat-pill ${activeFilter === f.id ? 'active' : ''}`}
-                onClick={() => setActiveFilter(f.id)}
+          {audience === 'mission' ? (
+            <>
+              <h1>La bonne <span className="teal-text">mission</span>, au bon moment, près de chez vous 🎯</h1>
+              <p>Missions ponctuelles pour étudiants et jeunes actifs (dès 14 ans), publiées par des particuliers et des professionnels.</p>
+            </>
+          ) : (
+            <>
+              <h1>La bonne <span className="teal-text">personne</span>, au bon moment, près de chez vous 💼</h1>
+              <p>Publiez votre mission et recevez des candidatures de jeunes motivés près de chez vous.</p>
+            </>
+          )}
+
+          {audience === 'mission' ? (
+            <>
+              <Link href="/missions" className="btn-primary" style={{ display: 'inline-block' }}>
+                Trouver une mission →
+              </Link>
+              <div className="trust-badges">
+                <span>✅ Inscription gratuite</span>
+                <span>📍 Auvergne-Rhône-Alpes</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <Link href="/publier-mission" className="btn-primary" style={{ display: 'inline-block' }}>
+                Publier une mission →
+              </Link>
+              <div className="trust-badges">
+                <span>✅ Gratuit pour publier</span>
+                <span>🔒 Profils vérifiés</span>
+                <span>📍 Auvergne-Rhône-Alpes</span>
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* POURQUOI JOBICI */}
+      <section className="benefits-section">
+        <div className="container">
+          <h2 className="section-title">{benefitsContent.title}</h2>
+          <p className="section-subtitle">{benefitsContent.subtitle}</p>
+
+          <div className="benefits-grid">
+            {benefitsContent.items.map(b => (
+              <div
+                key={b.n}
+                className={`benefit-card ${activeStep === b.n ? 'active' : ''}`}
+                onClick={() => selectStep(b.n)}
               >
-                {f.label}
-              </button>
+                <span className="benefit-emoji">{b.e}</span>
+                <h3>{b.t}</h3>
+                <p>{b.d}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* MISSIONS GRID */}
-      <main className="missions-section">
-        <div className="section-head">
-          <h2>Missions disponibles</h2>
-          <Link href="/missions" className="see-all">Voir tout →</Link>
-        </div>
+      {audience === 'mission' ? (
+        <>
+          {/* MISSIONS GRID */}
+          <main className="missions-section">
+            <div className="section-head">
+              <h2>Missions disponibles</h2>
+              <Link href="/missions" className="see-all">Voir tout →</Link>
+            </div>
 
-        {loading ? (
-          <div className="empty-state">
-            <span className="big-emoji">⏳</span>
-            <h3>Chargement...</h3>
+            {loading ? (
+              <div className="empty-state">
+                <span className="big-emoji">⏳</span>
+                <h3>Chargement...</h3>
+              </div>
+            ) : missions.length === 0 ? (
+              <div className="empty-state">
+                <span className="big-emoji">🔍</span>
+                <h3>Aucune mission disponible pour le moment</h3>
+                <p>Revenez plus tard, de nouvelles missions sont publiées régulièrement.</p>
+              </div>
+            ) : (
+              <div className="missions-grid">
+                {missions.map(m => <MissionCard key={m.id} mission={m} />)}
+              </div>
+            )}
+          </main>
+        </>
+      ) : (
+        <main className="missions-section">
+          <div className="cta-box">
+            <span className="cta-emoji">🚀</span>
+            <div className="cta-text">
+              <h3>Prêt à recruter ?</h3>
+              <p>Publiez votre mission gratuitement, elle est en ligne immédiatement auprès des jeunes disponibles.</p>
+            </div>
+            <Link href="/publier-mission" className="btn-primary">Publier une mission →</Link>
           </div>
-        ) : filtered.length === 0 ? (
-          <div className="empty-state">
-            <span className="big-emoji">🔍</span>
-            <h3>Aucune mission disponible pour le moment</h3>
-            <p>Revenez plus tard, de nouvelles missions sont publiées régulièrement.</p>
-          </div>
-        ) : (
-          <div className="missions-grid">
-            {filtered.map(m => <MissionCard key={m.id} mission={m} />)}
-          </div>
-        )}
-
-        <div className="cta-box">
-          <span className="cta-emoji">💼</span>
-          <div className="cta-text">
-            <h3>Trouvez vos travailleurs en quelques minutes 💼</h3>
-            <p>Restaurant, boutique, artisan, salon de coiffure… Jobici simplifie le recrutement de personnel pour vos missions ponctuelles ou récurrentes.</p>
-          </div>
-          <Link href="/publier-mission" className="btn-primary">Publier une mission →</Link>
-        </div>
-      </main>
-
-      {/* AUTO-ENTREPRENEURS */}
-      {autoEntrepreneurs.length > 0 && (
-        <section className="missions-section" style={{ background: 'var(--cream)' }}>
-          <div className="section-head">
-            <h2>🧾 Auto-entrepreneurs disponibles</h2>
-            <Link href="/auto-entrepreneurs" className="see-all">Voir tous →</Link>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
-            {autoEntrepreneurs.map(ae => {
-              const initial = (ae.nom || '?').charAt(0).toUpperCase();
-              return (
-                <Link key={ae.id} href={`/auto-entrepreneurs/${ae.id}`} style={{ textDecoration: 'none' }}>
-                  <div style={{
-                    background: 'white', borderRadius: 16, padding: 20,
-                    border: '1px solid var(--border)', display: 'flex', gap: 14, alignItems: 'center',
-                    transition: 'all 0.2s', cursor: 'pointer',
-                  }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-3px)'; (e.currentTarget as HTMLDivElement).style.boxShadow = '0 8px 20px rgba(13,31,45,0.1)'; }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = ''; (e.currentTarget as HTMLDivElement).style.boxShadow = ''; }}
-                  >
-                    <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--teal)', color: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 900, flexShrink: 0 }}>
-                      {ae.avatar_lettre || initial}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--navy)', marginBottom: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ae.nom}</p>
-                      <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: ae.metier ? 4 : 0 }}>📍 {ae.ville || '—'}</p>
-                      {ae.metier && <span style={{ background: 'var(--teal-light)', color: 'var(--teal-dark)', padding: '2px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>{ae.metier}</span>}
-                    </div>
-                    {ae.note_moyenne && <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', flexShrink: 0 }}>⭐ {ae.note_moyenne.toFixed(1)}</span>}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+        </main>
       )}
 
       {/* FEATURES */}
@@ -191,17 +201,12 @@ export default function Home() {
             <div className="feature-card">
               <span className="feature-emoji">🔒</span>
               <h3>Sécurisé</h3>
-              <p>Profils vérifiés, paiement sécurisé via Stripe et cotisations URSSAF automatiques (CESU).</p>
+              <p>Profils vérifiés, identité contrôlée avant de postuler.</p>
             </div>
             <div className="feature-card">
               <span className="feature-emoji">📍</span>
               <h3>Local</h3>
               <p>Toutes les missions sont près de chez vous, en Auvergne-Rhône-Alpes pour commencer.</p>
-            </div>
-            <div className="feature-card">
-              <span className="feature-emoji">💸</span>
-              <h3>Transparent</h3>
-              <p>0% de commission pour les travailleurs. 15% pour les particuliers, 20% pour les pros.</p>
             </div>
           </div>
         </div>
@@ -230,12 +235,6 @@ export default function Home() {
               <h3>Professionnel</h3>
               <p>Recrutez des renforts qualifiés rapidement pour vos missions ponctuelles.</p>
               <span className="cta-arrow">Je recrute →</span>
-            </Link>
-            <Link href="/inscription?type=autoentrepreneur" className="cta-card" style={{ textDecoration: 'none', borderColor: 'var(--teal)' }}>
-              <span className="cta-emoji-big">🧾</span>
-              <h3>Auto-entrepreneur</h3>
-              <p>Mettez votre profil en avant et soyez contacté directement par vos clients.</p>
-              <span className="cta-arrow">Je propose mes services →</span>
             </Link>
           </div>
         </div>

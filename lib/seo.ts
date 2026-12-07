@@ -22,9 +22,9 @@ export const METIERS = [
 
 // Mots-clés réutilisables
 export const KEYWORDS = [
-  'missions de proximité', 'jobs étudiants', 'auto-entrepreneur',
-  'travailleur indépendant', 'petits boulots', 'recrutement local',
-  'CESU', 'Ardèche', 'Auvergne-Rhône-Alpes', 'services à domicile',
+  'missions de proximité', 'jobs étudiants', 'jobs jeunes',
+  'travail étudiant', 'petits boulots', 'recrutement local',
+  'Ardèche', 'Auvergne-Rhône-Alpes', 'services à domicile',
 ];
 
 // ── Helper de construction de metadata par page ──────────────────────────

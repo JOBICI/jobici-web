@@ -5,7 +5,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Offres & Tarifs',
   description:
-    "Boostez votre visibilité sur Jobici : boost d'annonce, pack mensuel particulier et professionnel, mise en avant auto-entrepreneur. Des offres claires à partir de 2 €.",
+    "Boostez votre visibilité sur Jobici : boost d'annonce, pack mensuel particulier et professionnel, pack visibilité travailleur. Des offres claires à partir de 2 €.",
   path: '/offres',
 });
 

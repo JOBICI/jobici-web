@@ -22,12 +22,11 @@ type ClassementUser = {
   created_at: string;
 };
 
-type CategoryTab = 'travailleurs' | 'auto-entrepreneurs' | 'particuliers';
+type CategoryTab = 'travailleurs' | 'particuliers';
 type TimeTab = 'global' | 'hebdo' | 'local' | 'nouveaux';
 
 const CATEGORY_TABS: { id: CategoryTab; label: string; emoji: string; statuts: string[] }[] = [
   { id: 'travailleurs',       label: 'Travailleurs',       emoji: '👷', statuts: ['worker'] },
-  { id: 'auto-entrepreneurs', label: 'Auto-entrepreneurs', emoji: '🧾', statuts: ['autoentrepreneur'] },
   { id: 'particuliers',       label: 'Particuliers',       emoji: '🏠', statuts: ['particulier'] },
 ];
 
@@ -139,7 +138,7 @@ export default function ClassementPage() {
       <section className="page-hero">
         <div className="container">
           <h1>🏆 Classement <span className="teal-text">Jobici</span></h1>
-          <p>Découvrez les meilleurs travailleurs, auto-entrepreneurs et particuliers de la plateforme.</p>
+          <p>Découvrez les meilleurs travailleurs et particuliers de la plateforme.</p>
         </div>
       </section>
 

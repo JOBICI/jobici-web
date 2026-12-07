@@ -7,9 +7,9 @@ import { SITE_URL, SITE_NAME, OG_IMAGE, KEYWORDS } from "@/lib/seo";
 import "./globals.css";
 
 const DEFAULT_TITLE =
-  "Jobici — Missions et auto-entrepreneurs près de chez vous en Ardèche";
+  "Jobici — Missions de proximité pour les jeunes en Ardèche";
 const DEFAULT_DESCRIPTION =
-  "Jobici met en relation particuliers, professionnels, étudiants et auto-entrepreneurs pour des missions de proximité en Ardèche et Auvergne-Rhône-Alpes. Gratuit, rapide, paiement sécurisé.";
+  "Jobici met en relation particuliers, professionnels et jeunes (étudiants, travailleurs) pour des missions de proximité en Ardèche et Auvergne-Rhône-Alpes. Gratuit et rapide.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

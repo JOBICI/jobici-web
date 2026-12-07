@@ -4,7 +4,7 @@ import Footer from '@/components/Footer';
 
 export const metadata = {
   title: "Pour les Travailleurs — trouvez des missions",
-  description: "Étudiants et travailleurs : trouvez des missions flexibles et rémunérées près de chez vous. 0 % de commission, paiement sécurisé et cotisations CESU automatiques.",
+  description: "Étudiants et travailleurs : trouvez des missions flexibles et rémunérées près de chez vous, chez des particuliers et des professionnels.",
   alternates: { canonical: "/travailleurs" },
 };
 
@@ -16,43 +16,43 @@ export default function TravailleursPage() {
       <section className="page-hero">
         <div className="container">
           <h1>Trouvez des missions <span className="teal-text">près de chez vous</span> 👥</h1>
-          <p>Étudiant, auto-entrepreneur, en recherche d'emploi ? Jobici vous connecte aux missions de proximité avec 0% de commission.</p>
+          <p>Étudiant, jeune actif, en recherche d'emploi ? Jobici vous connecte aux missions ponctuelles près de chez vous.</p>
         </div>
       </section>
 
       <section className="page-content">
         <div className="content-grid">
           <div className="content-text">
-            <h2>0% de commission sur vos gains 💸</h2>
-            <p>Contrairement aux plateformes traditionnelles, Jobici ne prend <strong>aucune commission</strong> sur ce que vous gagnez. 100% du tarif négocié va dans votre poche.</p>
+            <h2>Combien gardez-vous sur une mission ? 💸</h2>
+            <p>Sur une mission chez un professionnel, c'est l'entreprise qui règle la commission à Jobici : vous gardez <strong>100% du tarif négocié</strong>. Sur une mission chez un particulier, une commission de 15% est à votre charge.</p>
             <ul>
-              <li>Gagnez plus qu'ailleurs</li>
+              <li>100% du tarif sur les missions pros</li>
+              <li>15% de commission sur les missions particuliers</li>
               <li>Pas de frais cachés</li>
               <li>Tarification transparente</li>
-              <li>Paiement sous 48h</li>
             </ul>
           </div>
           <div className="content-visual">
             <span className="big-emoji">💰</span>
-            <h3>100% pour vous</h3>
-            <p>Gardez tout ce que vous gagnez.</p>
+            <h3>Ça dépend du client</h3>
+            <p>100% pour vous chez un pro, 15% à votre charge chez un particulier.</p>
           </div>
         </div>
 
         <div className="content-grid" style={{ marginTop: 80 }}>
           <div className="content-visual dark">
-            <span className="big-emoji">📄</span>
-            <h3>Tout est en règle</h3>
-            <p>Jobici gère votre déclaration URSSAF pour vous.</p>
+            <span className="big-emoji">💶</span>
+            <h3>Réglé directement</h3>
+            <p>Simple, sans intermédiaire de paiement.</p>
           </div>
           <div className="content-text">
-            <h2>Mandat CESU automatique 📋</h2>
-            <p>Pour les missions chez les particuliers, Jobici s'occupe de tout : déclaration URSSAF, calcul des cotisations, fiche de paie. Vous êtes <strong>déclaré comme salarié</strong>, en toute légalité.</p>
+            <h2>Payé directement, en toute simplicité 💶</h2>
+            <p>Vous êtes réglé directement par la personne ou l&apos;entreprise pour qui vous réalisez la mission, selon les modalités que vous convenez ensemble.</p>
             <ul>
-              <li>Cotisations sociales prises en charge</li>
-              <li>Bulletin de paie automatique</li>
-              <li>Retraite et chômage cotisés</li>
-              <li>Aucune paperasse de votre côté</li>
+              <li>Aucune carte bancaire stockée par Jobici</li>
+              <li>Pas de frais cachés ni d&apos;abonnement obligatoire</li>
+              <li>Commission facturée séparément pour les missions particuliers</li>
+              <li>Missions chez des particuliers et des professionnels ouvertes à tous</li>
             </ul>
           </div>
         </div>

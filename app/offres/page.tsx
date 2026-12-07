@@ -16,14 +16,13 @@ type OfferId =
   | 'pack_visibilite_travailleur'
   | 'pack_visibilite_auto';
 
-type Tab = 'particulier' | 'pro' | 'travailleur' | 'auto-entrepreneur' | 'code-promo';
+type Tab = 'particulier' | 'pro' | 'travailleur' | 'code-promo';
 
 /* ─── Onglets ────────────────────────────────────────── */
 const TABS: { id: Tab; label: string }[] = [
   { id: 'particulier',       label: '🏠 Particulier' },
   { id: 'pro',               label: '💼 Professionnel' },
   { id: 'travailleur',       label: '👷 Travailleur' },
-  { id: 'auto-entrepreneur', label: '🧾 Auto-entrepreneur' },
   { id: 'code-promo',        label: '🎁 Code promo' },
 ];
 
@@ -31,7 +30,6 @@ const TAB_COLOR: Record<Tab, string> = {
   particulier:       '#3B82F6',
   pro:               '#0D1F2D',
   travailleur:       '#0ABFA3',
-  'auto-entrepreneur': '#C9A84C',
   'code-promo':      '#E8445A',
 };
 
@@ -454,41 +452,6 @@ export default function OffresPage() {
         </main>
       )}
 
-      {/* ─── AUTO-ENTREPRENEUR ───────────────────────────── */}
-      {tab === 'auto-entrepreneur' && (
-        <main style={mainStyle}>
-          <div style={headerStyle}>
-            <h2 style={h2Style}>Développez votre activité 🧾</h2>
-            <p style={subtitleStyle}>Mettez votre profil en avant et laissez les clients venir à vous directement.</p>
-          </div>
-          <div style={{ ...gridStyle, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', maxWidth: 720, margin: '0 auto' }}>
-            <OfferCard
-              emoji="🧾"
-              badge="Engagement 3 mois"
-              title="Pack Visibilité Auto-Entrepreneur"
-              price="9,99 €"
-              priceDetail="/ mois · engagement 3 mois"
-              bullets={[
-                'Profil mis en avant dans les résultats de recherche',
-                'Les professionnels peuvent te contacter directement',
-                'Les particuliers peuvent te contacter directement',
-                'Badge "Vérifié Auto-Entrepreneur" sur votre profil',
-                'Accès aux missions pro exclusives',
-                'Engagement minimum 3 mois, résiliable ensuite.',
-              ]}
-              offerId="pack_visibilite_auto"
-              onBuy={handleBuy}
-              color={color}
-              isSub
-              isLoading={loadingOffer === 'pack_visibilite_auto'}
-            />
-          </div>
-          <p style={noteStyle}>
-            ℹ️ Vous facturez toujours via votre propre statut auto-entrepreneur. Jobici ne prend aucune commission sur vos gains.
-          </p>
-        </main>
-      )}
-
       {/* ─── CODE PROMO ──────────────────────────────────── */}
       {tab === 'code-promo' && (
         <main style={{ maxWidth: 520, margin: '60px auto', padding: '0 20px 80px' }}>
@@ -564,7 +527,6 @@ export default function OffresPage() {
                   { id: 'pack_mensuel_particulier',    label: 'Pack Mensuel Particulier — 9,99 €/mois' },
                   { id: 'pack_mensuel_pro',            label: 'Pack Mensuel Professionnel — 9,99 €/mois' },
                   { id: 'pack_visibilite_travailleur', label: 'Pack Visibilité Travailleur — 9,99 €/mois' },
-                  { id: 'pack_visibilite_auto',        label: 'Pack Visibilité Auto-Entrepreneur — 9,99 €/mois' },
                   { id: 'boost_annonce',               label: 'Remonter mon annonce — 2 €' },
                   { id: 'sos_annonce',                 label: 'SOS Annonce — 4,99 €' },
                 ] as { id: OfferId; label: string }[]).map(o => (

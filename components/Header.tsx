@@ -65,10 +65,9 @@ export default function Header() {
 
         <nav className="nav">
           <Link href="/missions">Missions</Link>
-          <Link href="/auto-entrepreneurs">Auto-entrepreneurs</Link>
           <Link href="/offres">Offres & Tarifs</Link>
-          <Link href="/pros">Pour les Pros</Link>
-          <Link href="/travailleurs">Pour les Travailleurs</Link>
+          <Link href="/pros">Pour les Professionnels</Link>
+          <Link href="/travailleurs">Pour les Jeunes</Link>
           <Link href="/comment">Comment ça marche</Link>
 
           {user ? (
@@ -147,10 +146,9 @@ export default function Header() {
       {menuOpen && (
         <nav style={{ display: 'flex', flexDirection: 'column', background: 'white', padding: '16px 20px', gap: 14, borderTop: '1px solid var(--border)' }}>
           <Link href="/missions" onClick={() => setMenuOpen(false)}>Missions</Link>
-          <Link href="/auto-entrepreneurs" onClick={() => setMenuOpen(false)}>Auto-entrepreneurs</Link>
           <Link href="/offres" onClick={() => setMenuOpen(false)}>Offres & Tarifs</Link>
-          <Link href="/pros" onClick={() => setMenuOpen(false)}>Pour les Pros</Link>
-          <Link href="/travailleurs" onClick={() => setMenuOpen(false)}>Pour les Travailleurs</Link>
+          <Link href="/pros" onClick={() => setMenuOpen(false)}>Pour les Professionnels</Link>
+          <Link href="/travailleurs" onClick={() => setMenuOpen(false)}>Pour les Jeunes</Link>
           <Link href="/comment" onClick={() => setMenuOpen(false)}>Comment ça marche</Link>
           {user ? (
             <>

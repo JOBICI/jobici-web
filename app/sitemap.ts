@@ -12,7 +12,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticBase: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`,                  changeFrequency: 'daily',   priority: 1.0 },
     { url: `${SITE_URL}/missions`,          changeFrequency: 'hourly',  priority: 0.9 },
-    { url: `${SITE_URL}/auto-entrepreneurs`,changeFrequency: 'daily',   priority: 0.9 },
     { url: `${SITE_URL}/pros`,              changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/travailleurs`,      changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/comment`,           changeFrequency: 'monthly', priority: 0.7 },
@@ -48,24 +47,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // En cas d'erreur Supabase, on renvoie au moins les pages statiques.
   }
 
-  // ── Profils auto-entrepreneurs (tous publics désormais, abonnés ou non) ──
-  let autoRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const { data: autos } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('statut', 'autoentrepreneur');
-    if (autos) {
-      autoRoutes = autos.map((a: { id: string }) => ({
-        url: `${SITE_URL}/auto-entrepreneurs/${a.id}`,
-        lastModified: now,
-        changeFrequency: 'weekly',
-        priority: 0.7,
-      }));
-    }
-  } catch {
-    // idem
-  }
-
-  return [...staticRoutes, ...missionRoutes, ...autoRoutes];
+  return [...staticRoutes, ...missionRoutes];
 }
