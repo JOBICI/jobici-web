@@ -21,7 +21,7 @@ export default function CGUPage() {
 
       <main style={{ maxWidth: 800, margin: '0 auto', padding: '60px 20px' }}>
         <article style={articleStyle}>
-          <p style={updateStyle}>📅 Dernière mise à jour : 18 mai 2026</p>
+          <p style={updateStyle}>📅 Dernière mise à jour : 1er décembre 2026</p>
 
           <h2 style={h2Style}>Préambule</h2>
           <p style={pStyle}>
@@ -38,7 +38,6 @@ export default function CGUPage() {
           <ul style={ulStyle}>
             <li><strong>Jobici</strong> : la plateforme éditée par JOBICI SASU, permettant la mise en relation entre travailleurs et employeurs pour des missions de proximité.</li>
             <li><strong>Travailleur</strong> : personne physique majeure ou mineure (avec autorisation parentale) cherchant à effectuer des missions rémunérées.</li>
-            <li><strong>Auto-entrepreneur</strong> : travailleur indépendant immatriculé proposant ses services.</li>
             <li><strong>Particulier</strong> : personne physique cherchant à embaucher un travailleur pour des tâches du quotidien.</li>
             <li><strong>Professionnel</strong> : personne morale immatriculée (entreprise) cherchant à recruter du personnel.</li>
             <li><strong>Mission</strong> : annonce publiée sur Jobici décrivant un besoin précis.</li>
@@ -50,11 +49,12 @@ export default function CGUPage() {
           </p>
           <ul style={ulStyle}>
             <li>Des Particuliers et Professionnels cherchant à recruter de la main-d'œuvre temporaire ou permanente</li>
-            <li>Des Travailleurs (étudiants, salariés, auto-entrepreneurs) cherchant des missions rémunérées</li>
+            <li>Des Travailleurs (étudiants, jeunes actifs) cherchant des missions rémunérées</li>
           </ul>
           <p style={pStyle}>
             <strong>Jobici n'est pas une agence d'intérim</strong>. Jobici agit en qualité d'intermédiaire
-            technique, sauf dans le cadre du mandat CESU pour les missions chez les particuliers.
+            technique et assure, pour les missions confiées par un Particulier, l'encaissement sécurisé
+            du paiement de la mission (voir Article 6).
           </p>
 
           <h2 style={h2Style}>Article 3 — Inscription</h2>
@@ -94,8 +94,8 @@ export default function CGUPage() {
 
           <h3 style={h3Style}>4.2 Non-contournement de la plateforme</h3>
           <p style={pStyle}>
-            Jobici assure la mise en relation, la vérification d'identité, et selon les cas la gestion
-            du mandat CESU, des contrats et de la facturation entre les Utilisateurs. Il est strictement
+            Jobici assure la mise en relation, la vérification d'identité, et selon les cas le paiement
+            sécurisé et la facturation entre les Utilisateurs. Il est strictement
             interdit d'utiliser Jobici pour entrer en contact avec un autre Utilisateur puis de convenir,
             réaliser ou faire réaliser une prestation <strong>en dehors de la plateforme</strong> dans le
             but d'éviter le paiement de la commission due à Jobici — que ce soit pour la mission ayant
@@ -111,39 +111,44 @@ export default function CGUPage() {
           <h2 style={h2Style}>Article 5 — Tarification</h2>
           <p style={pStyle}>L'inscription et l'utilisation de Jobici sont gratuites. Des commissions sont prélevées sur les missions réalisées :</p>
           <ul style={ulStyle}>
-            <li><strong>0%</strong> pour les Travailleurs</li>
-            <li><strong>15%</strong> sur le tarif pour les Particuliers (mandat CESU)</li>
-            <li><strong>20% HT</strong> sur le tarif pour les Professionnels</li>
+            <li><strong>Particuliers → Travailleurs</strong> : commission de 15% du montant de la mission, entièrement à la charge du Particulier. Le Particulier règle le montant de la mission majoré de 15% ; le Travailleur perçoit l'intégralité du montant de la mission.</li>
+            <li><strong>Professionnels → Travailleurs</strong> : 20% HT le premier mois puis 15% HT les mois suivants si Jobici rédige le contrat de travail, ou 15% HT chaque mois sans contrat (à la charge du Professionnel).</li>
           </ul>
           <p style={pStyle}>
             Un abonnement optionnel <strong>SOS Urgence Pro</strong> à 9,99 €/mois est disponible pour
             les Professionnels souhaitant mettre en avant leurs annonces urgentes.
           </p>
 
-          <h2 style={h2Style}>Article 6 — Paiements</h2>
+          <h2 style={h2Style}>Article 6 — Paiement sécurisé des missions Particulier → Travailleur</h2>
           <p style={pStyle}>
-            Les paiements sont sécurisés et traités par <strong>Stripe Connect</strong>, prestataire
-            agréé par la Banque Centrale Irlandaise. Aucune donnée bancaire complète n'est stockée par Jobici.
+            Pour les missions confiées par un Particulier, les paiements sont sécurisés et traités par
+            <strong> Stripe</strong>, prestataire agréé par la Banque Centrale Irlandaise. Aucune donnée
+            bancaire complète n'est stockée par Jobici. Ce mécanisme de paiement sécurisé ne s'applique
+            pas aux missions confiées par un Professionnel, qui demeure seul employeur du Travailleur.
           </p>
           <p style={pStyle}>
-            Le montant est bloqué dès l'acceptation de la mission et libéré au Travailleur sous
-            <strong> 48 heures</strong> après validation par l'employeur.
+            Une fois sa candidature acceptée par le Particulier, le Travailleur doit activer un compte de
+            paiement avant que le Particulier puisse régler la mission. Le montant réglé est conservé par
+            Jobici jusqu'à ce que le Particulier confirme la bonne exécution de la mission. En l'absence de
+            confirmation ou de signalement d'un problème, les fonds sont automatiquement reversés au
+            Travailleur à l'issue d'un délai de <strong>3 jours</strong>. En cas de signalement d'un
+            problème par le Particulier, les fonds restent bloqués jusqu'à ce que Jobici tranche, après
+            examen de la situation, en faveur du reversement au Travailleur ou du remboursement du Particulier.
           </p>
 
-          <h2 style={h2Style}>Article 7 — Mandat CESU</h2>
+          <h2 style={h2Style}>Article 7 — Statut du Travailleur</h2>
           <p style={pStyle}>
-            Pour les missions confiées par un Particulier, Jobici agit en qualité de <strong>mandataire
-            CESU</strong> et prend en charge :
+            Pour les missions confiées par un Particulier, Jobici agit en qualité d'intermédiaire de
+            mise en relation et assure l'encaissement sécurisé décrit à l'Article 6. Le Travailleur
+            intervient de manière indépendante : il n'est salarié ni du Particulier, ni de Jobici, et
+            demeure seul responsable de la déclaration de ses revenus auprès de l'administration fiscale
+            et, le cas échéant, des organismes sociaux compétents. Jobici n'émet à ce titre ni contrat de
+            travail, ni bulletin de paie, ni déclaration préalable à l'embauche.
           </p>
-          <ul style={ulStyle}>
-            <li>La déclaration préalable à l'embauche (DPAE)</li>
-            <li>La rédaction du contrat de travail</li>
-            <li>Le calcul et le versement des cotisations URSSAF</li>
-            <li>L'émission des bulletins de paie</li>
-          </ul>
           <p style={pStyle}>
-            Le particulier reste l'<strong>employeur légal</strong> du travailleur. Jobici n'a pas de
-            lien contractuel direct avec le travailleur dans ce cas.
+            Pour les missions confiées par un Professionnel, le Professionnel reste l'<strong>employeur
+            légal</strong> du Travailleur ; Jobici n'a pas de lien contractuel direct avec le Travailleur
+            dans ce cas.
           </p>
 
           <h2 style={h2Style}>Article 8 — Mineurs</h2>
@@ -174,7 +179,7 @@ export default function CGUPage() {
           <ul style={ulStyle}>
             <li>Des comportements des Utilisateurs entre eux</li>
             <li>De la qualité des prestations réalisées</li>
-            <li>Des litiges contractuels entre employeur et travailleur (hors mandat CESU)</li>
+            <li>Des litiges contractuels entre employeur et travailleur (hors décision rendue par Jobici dans le cadre du paiement sécurisé décrit à l'Article 6)</li>
             <li>Des interruptions ou bugs techniques</li>
           </ul>
 

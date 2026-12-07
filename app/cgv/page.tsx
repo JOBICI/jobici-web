@@ -21,7 +21,7 @@ export default function CGVPage() {
 
       <main style={{ maxWidth: 800, margin: '0 auto', padding: '60px 20px' }}>
         <article style={articleStyle}>
-          <p style={updateStyle}>📅 Dernière mise à jour : 18 mai 2026</p>
+          <p style={updateStyle}>📅 Dernière mise à jour : 1er décembre 2026</p>
 
           <h2 style={h2Style}>Article 1 — Objet</h2>
           <p style={pStyle}>
@@ -34,25 +34,31 @@ export default function CGVPage() {
           <h3 style={h3Style}>2.1 Pour les Travailleurs</h3>
           <p style={pStyle}>
             <strong>L'inscription et l'utilisation de Jobici sont totalement gratuites pour les
-            Travailleurs.</strong> Aucune commission n'est prélevée sur leurs gains, conformément au
-            Code du travail (article L. 1132-1).
+            Travailleurs.</strong> Aucune commission n'est jamais prélevée sur leurs gains, que la mission
+            soit confiée par un Professionnel ou par un Particulier : la commission applicable sur une
+            mission confiée par un Particulier (voir 2.2) est intégralement à la charge de ce dernier.
           </p>
 
           <h3 style={h3Style}>2.2 Pour les Particuliers</h3>
           <p style={pStyle}>
-            Une commission de <strong>15 % TTC</strong> est appliquée sur chaque mission réalisée
-            via la plateforme. Cette commission rémunère le service de mise en relation et le mandat CESU.
+            Une commission de <strong>15 % TTC</strong> du montant de la mission est appliquée,
+            entièrement à la charge du Particulier. Le Particulier règle le montant de la mission majoré
+            de 15 % ; le Travailleur perçoit l'intégralité du montant de la mission. Cette commission
+            rémunère le service de mise en relation et le paiement sécurisé décrit à l'Article 4.
           </p>
           <p style={pStyle}>
-            <strong>Avantage fiscal :</strong> les particuliers bénéficient de
-            <strong> 50 % de crédit d'impôt</strong> sur les sommes versées au titre des Services à la
-            Personne (article 199 sexdecies du CGI).
+            <strong>Fiscalité :</strong> Jobici n'intervenant pas en qualité de mandataire ou de
+            prestataire agréé de services à la personne pour ces missions, elles n'ouvrent pas droit à la
+            réduction d'impôt applicable aux services à la personne (CESU) et Jobici ne délivre pas
+            d'attestation fiscale à ce titre.
           </p>
 
           <h3 style={h3Style}>2.3 Pour les Professionnels</h3>
           <p style={pStyle}>
-            Une commission de <strong>20 % HT</strong> (24 % TTC) est appliquée sur chaque mission
-            réalisée via la plateforme. Une facture détaillée est émise automatiquement.
+            Une commission de <strong>20 % HT</strong> le premier mois, puis <strong>15 % HT</strong> les
+            mois suivants si Jobici rédige le contrat de travail, ou <strong>15 % HT</strong> chaque mois
+            en l'absence de contrat, est appliquée sur chaque mission réalisée via la plateforme. Une
+            facture détaillée est émise automatiquement.
           </p>
 
           <h3 style={h3Style}>2.4 Abonnements</h3>
@@ -86,13 +92,18 @@ export default function CGVPage() {
             de paiement sont sécurisées directement par Stripe (certifié PCI-DSS niveau 1).
           </p>
 
-          <h2 style={h2Style}>Article 4 — Processus de paiement d'une mission</h2>
+          <h2 style={h2Style}>Article 4 — Processus de paiement d'une mission confiée par un Particulier</h2>
+          <p style={pStyle}>
+            Ce processus de paiement sécurisé s'applique aux missions confiées par un <strong>Particulier
+            </strong>. Les missions confiées par un Professionnel suivent des modalités de facturation
+            distinctes (voir Article 6).
+          </p>
           <ol style={olStyle}>
-            <li><strong>Acceptation de la mission</strong> : le montant total est bloqué sur le compte de l'employeur via Stripe</li>
-            <li><strong>Réalisation de la mission</strong> par le travailleur</li>
-            <li><strong>Validation de la mission</strong> par l'employeur (sous 48h après la fin de la mission)</li>
-            <li><strong>Versement au travailleur</strong> : sous 48h après validation, déduction faite de la commission Jobici</li>
-            <li><strong>Émission des factures et bulletins de paie</strong> : automatique</li>
+            <li><strong>Acceptation du Travailleur</strong> par le Particulier</li>
+            <li><strong>Paiement</strong> : une fois le Travailleur accepté, et après que celui-ci a activé un compte de paiement, le Particulier règle le montant de la mission majoré de 15 % via Stripe ; les fonds sont bloqués par Jobici</li>
+            <li><strong>Réalisation de la mission</strong> par le Travailleur</li>
+            <li><strong>Validation de la mission</strong> par le Particulier, qui déclenche le versement au Travailleur ; à défaut de validation ou de signalement d'un problème, le versement intervient automatiquement <strong>3 jours</strong> après le paiement</li>
+            <li><strong>Versement au Travailleur</strong> de l'intégralité du montant de la mission</li>
           </ol>
 
           <h2 style={h2Style}>Article 5 — Annulation et remboursement</h2>
@@ -111,16 +122,19 @@ export default function CGVPage() {
             <li><strong>Le jour même (no-show)</strong> : pénalité financière et possible suspension du compte</li>
           </ul>
 
-          <h3 style={h3Style}>5.3 Litige sur la qualité de la mission</h3>
+          <h3 style={h3Style}>5.3 Litige sur une mission confiée par un Particulier</h3>
           <p style={pStyle}>
-            En cas de désaccord, l'employeur peut signaler un problème dans les 48h après la mission.
-            Jobici procède à une médiation et peut ordonner :
+            Tant que le Particulier n'a pas validé la mission (et avant le versement automatique décrit
+            à l'Article 4), il peut signaler un problème au lieu de valider. Les fonds restent alors
+            bloqués et Jobici examine la situation avant de décider :
           </p>
           <ul style={ulStyle}>
-            <li>Un remboursement total ou partiel</li>
-            <li>Une refacturation</li>
-            <li>Une suspension du compte du contrevenant</li>
+            <li>Le versement des fonds au Travailleur</li>
+            <li>Le remboursement intégral du Particulier</li>
           </ul>
+          <p style={pStyle}>
+            Jobici ne propose pas, à ce jour, de remboursement partiel automatique sur ces missions.
+          </p>
 
           <h2 style={h2Style}>Article 6 — Facturation</h2>
           <p style={pStyle}>
