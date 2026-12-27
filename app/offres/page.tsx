@@ -347,10 +347,9 @@ export default function OffresPage() {
               price="4,99 €"
               priceDetail="paiement unique"
               bullets={[
-                'Notification push immédiate à tous les travailleurs disponibles',
+                'Notification push immédiate à tous les travailleurs disponibles dans votre zone',
                 'Annonce épinglée en tête pendant 7 jours',
                 'Badge "Urgent" visible sur la carte',
-                'Notification push instantanée à tous les travailleurs disponibles dans votre zone.',
               ]}
               offerId="sos_annonce"
               onBuy={handleBuy}
@@ -399,10 +398,9 @@ export default function OffresPage() {
               priceDetail="/ mois · engagement 3 mois"
               bullets={[
                 'SOS Annonce illimité sur toutes vos annonces',
-                'Notification push immédiate à tous les travailleurs',
+                'Notification push immédiate à tous les travailleurs disponibles dans votre zone',
                 'Toutes les annonces épinglées en priorité',
                 'Badge "Urgent" automatique sur chaque annonce SOS',
-                'Notification push instantanée à tous les travailleurs disponibles dans votre zone.',
                 'Engagement minimum 3 mois, résiliable ensuite.',
               ]}
               offerId="pack_mensuel_pro"

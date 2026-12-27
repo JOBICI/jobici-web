@@ -88,7 +88,10 @@ export default function MissionPaymentModal({
       onClick={onClose}
     >
       <div
-        style={{ background: 'white', borderRadius: 16, padding: 24, maxWidth: 440, width: '100%' }}
+        style={{
+          background: 'white', borderRadius: 16, padding: 24, maxWidth: 440, width: '100%',
+          maxHeight: '90vh', overflowY: 'auto',
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <h3 style={{ marginBottom: 16, fontSize: 18, fontWeight: 800, color: 'var(--navy)' }}>

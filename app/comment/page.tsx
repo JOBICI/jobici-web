@@ -23,7 +23,7 @@ const STEPS_WORK = [
 const FAQ = [
   {
     q: "Quelle est la différence entre un Pro et un Particulier ?",
-    a: "Un Professionnel est une entreprise immatriculée (boutique, restaurant, etc.) qui cherche du personnel. Commission de 20% HT. Un Particulier est une personne physique qui cherche de l'aide pour des tâches du quotidien. Commission de 15% via le mandat CESU."
+    a: "Un Professionnel est une entreprise immatriculée (boutique, restaurant, etc.) qui cherche du personnel. Commission de 20% HT. Un Particulier est une personne physique qui cherche de l'aide pour des tâches du quotidien. Commission de 15%, payée en plus du tarif lors du paiement sécurisé via Stripe."
   },
   {
     q: "Comment fonctionne le paiement ?",

@@ -68,19 +68,19 @@ export default function ParticuliersPage() {
 
         <div className="content-grid" style={{ marginTop: 80 }}>
           <div className="content-text">
-            <h2>Un règlement simple 💶</h2>
-            <p>Vous réglez directement la personne qui réalise votre mission, selon les modalités que vous convenez ensemble. Jobici facture ensuite sa commission (15%), séparément.</p>
+            <h2>Un paiement sécurisé 💶</h2>
+            <p>Dès que vous acceptez un candidat, vous réglez le tarif + 15% de commission Jobici via Stripe. L&apos;argent reste bloqué en sécurité et n&apos;est versé au travailleur qu&apos;une fois la mission validée par vous.</p>
             <ul>
-              <li>Aucune carte bancaire stockée par Jobici</li>
-              <li>Pas de frais cachés ni d&apos;abonnement obligatoire</li>
-              <li>Facture envoyée après chaque mission</li>
+              <li>Paiement par carte, sécurisé par Stripe</li>
+              <li>Argent bloqué jusqu&apos;à validation de la mission</li>
+              <li>Remboursement possible en cas de litige</li>
               <li>Conforme RGPD</li>
             </ul>
           </div>
           <div className="content-visual dark">
             <span className="big-emoji">💶</span>
-            <h3>Simple et direct</h3>
-            <p>Vous gardez la main sur le règlement.</p>
+            <h3>Protégé jusqu&apos;à la fin</h3>
+            <p>Vous ne payez le travailleur qu&apos;une fois la mission terminée.</p>
           </div>
         </div>
       </section>

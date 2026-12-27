@@ -388,7 +388,17 @@ function MessagesPageInner() {
       const result = data as { client_secret?: string; error?: string } | null;
       setPayingLoading(false);
       if (error || !result?.client_secret) {
-        alert(result?.error || 'Réessayez plus tard.');
+        // error.message d'une FunctionsHttpError est générique ("non-2xx status code") ;
+        // le vrai message renvoyé par la fonction est dans le corps de la réponse (error.context).
+        let errMsg = result?.error;
+        if (!errMsg && error) {
+          errMsg = error.message;
+          const ctx = (error as any)?.context;
+          if (ctx && typeof ctx.json === 'function') {
+            try { errMsg = (await ctx.json())?.error ?? errMsg; } catch { /* garde le message générique */ }
+          }
+        }
+        alert(errMsg || 'Réessayez plus tard.');
         return;
       }
       setClientSecret(result.client_secret);
@@ -407,8 +417,16 @@ function MessagesPageInner() {
       body: { candidature_id: candId, event: 'signaler_litige', motif: motifLitige.trim() },
     });
     setSignalerLoading(false);
-    if (error || (data as { error?: string } | null)?.error) {
-      alert((data as { error?: string } | null)?.error || "Le signalement n'a pas pu être envoyé.");
+    let signalerErrMsg = (data as { error?: string } | null)?.error;
+    if (!signalerErrMsg && error) {
+      signalerErrMsg = error.message;
+      const ctx = (error as any)?.context;
+      if (ctx && typeof ctx.json === 'function') {
+        try { signalerErrMsg = (await ctx.json())?.error ?? signalerErrMsg; } catch { /* garde le message générique */ }
+      }
+    }
+    if (signalerErrMsg) {
+      alert(signalerErrMsg || "Le signalement n'a pas pu être envoyé.");
       return;
     }
     setShowSignaler(false);
@@ -425,8 +443,16 @@ function MessagesPageInner() {
       body: { candidature_id: candId, event: 'mission_terminee', note: ratingNote, commentaire: ratingComment.trim() },
     });
     setFinishing(false);
-    if (error || (data as { error?: string })?.error) {
-      alert("La mission n'a pas pu être finalisée. Réessayez.");
+    let finishErrMsg = (data as { error?: string } | null)?.error;
+    if (!finishErrMsg && error) {
+      finishErrMsg = error.message;
+      const ctx = (error as any)?.context;
+      if (ctx && typeof ctx.json === 'function') {
+        try { finishErrMsg = (await ctx.json())?.error ?? finishErrMsg; } catch { /* garde le message générique */ }
+      }
+    }
+    if (finishErrMsg) {
+      alert(finishErrMsg || "La mission n'a pas pu être finalisée. Réessayez.");
       return;
     }
     setCandStatut('terminee');

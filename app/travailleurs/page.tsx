@@ -24,18 +24,18 @@ export default function TravailleursPage() {
         <div className="content-grid">
           <div className="content-text">
             <h2>Combien gardez-vous sur une mission ? 💸</h2>
-            <p>Sur une mission chez un professionnel, c'est l'entreprise qui règle la commission à Jobici : vous gardez <strong>100% du tarif négocié</strong>. Sur une mission chez un particulier, une commission de 15% est à votre charge.</p>
+            <p>Vous gardez toujours <strong>100% du tarif négocié</strong>, que la mission soit chez un professionnel ou un particulier. C'est le client qui règle la commission Jobici (15%), en plus du tarif — jamais prélevée sur ce que vous recevez.</p>
             <ul>
               <li>100% du tarif sur les missions pros</li>
-              <li>15% de commission sur les missions particuliers</li>
+              <li>100% du tarif sur les missions particuliers</li>
               <li>Pas de frais cachés</li>
               <li>Tarification transparente</li>
             </ul>
           </div>
           <div className="content-visual">
             <span className="big-emoji">💰</span>
-            <h3>Ça dépend du client</h3>
-            <p>100% pour vous chez un pro, 15% à votre charge chez un particulier.</p>
+            <h3>Toujours 100% pour vous</h3>
+            <p>Le client paie la commission, vous recevez l'intégralité du tarif.</p>
           </div>
         </div>
 

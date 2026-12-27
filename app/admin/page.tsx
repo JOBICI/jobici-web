@@ -12,6 +12,7 @@ import UtilisateursPanel from '@/components/UtilisateursPanel';
 import MissionsPanel from '@/components/MissionsPanel';
 import AvisPanel from '@/components/AvisPanel';
 import LitigesPanel from '@/components/LitigesPanel';
+import ValiderProsPanel from '@/components/ValiderProsPanel';
 
 const ADMIN_EMAIL = 'contact@job-ici.com';
 
@@ -51,7 +52,7 @@ export default function AdminPage() {
   const [contratModal, setContratModal] = useState<Candidature | null>(null);
   const [contratTexte, setContratTexte] = useState('');
   const [contratFile, setContratFile] = useState<File | null>(null);
-  const [vue, setVue] = useState<'candidatures' | 'creer-pro' | 'documents' | 'utilisateurs' | 'missions' | 'avis' | 'litiges'>('candidatures');
+  const [vue, setVue] = useState<'candidatures' | 'creer-pro' | 'documents' | 'utilisateurs' | 'missions' | 'avis' | 'litiges' | 'valider-pros'>('candidatures');
 
   function showToast(type: 'success' | 'error', msg: string) {
     setToast({ type, msg });
@@ -243,6 +244,7 @@ export default function AdminPage() {
             { id: 'avis' as const, label: '⭐ Avis' },
             { id: 'litiges' as const, label: '⚠️ Litiges' },
             { id: 'documents' as const, label: '🪪 Documents à valider' },
+            { id: 'valider-pros' as const, label: '🏢 Pros à valider' },
             { id: 'utilisateurs' as const, label: '👥 Utilisateurs' },
             { id: 'creer-pro' as const, label: '🏢 Créer un Professionnel' },
           ].map(v => (
@@ -263,6 +265,8 @@ export default function AdminPage() {
           <CreerProForm onResult={showToast} />
         ) : vue === 'documents' ? (
           <ValiderDocumentsPanel onResult={showToast} />
+        ) : vue === 'valider-pros' ? (
+          <ValiderProsPanel onResult={showToast} />
         ) : vue === 'utilisateurs' ? (
           <UtilisateursPanel onResult={showToast} />
         ) : vue === 'missions' ? (
