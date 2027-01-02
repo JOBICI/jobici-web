@@ -198,14 +198,14 @@ export default function MissionDetailPage() {
     }
 
     // Vérifier l'âge minimum
-    const ageMinimum = mission.age_minimum ?? 14;
+    const ageMinimum = mission.age_minimum ?? 16;
     const userAge = userProfile?.age ? parseInt(String(userProfile.age)) : null;
     if (userAge !== null && userAge < ageMinimum) {
       alert(`⚠️ Cette mission requiert d'avoir au moins ${ageMinimum} ans. Vous ne pouvez pas postuler.`);
       return;
     }
 
-    // Pour les 14-15 ans : vérifier que la mission est pendant les vacances scolaires
+    // Garde-fou : un éventuel compte de moins de 16 ans ne peut travailler que pendant les vacances scolaires
     if (userAge !== null && userAge < 16 && mission.date_mission) {
       const zone = getZone(userProfile?.ville || '');
       if (!estEnVacances(mission.date_mission, zone)) {

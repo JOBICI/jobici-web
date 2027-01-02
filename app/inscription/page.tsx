@@ -63,8 +63,8 @@ function InscriptionForm() {
 
   // ─── Calcul mineur ───
   const ageNum = parseInt(age) || 0;
-  const estMineur = ageNum >= 14 && ageNum < 18;
-  const estTropJeune = age !== '' && ageNum < 14;
+  const estMineur = ageNum >= 16 && ageNum < 18;
+  const estTropJeune = age !== '' && ageNum < 16;
 
   // ─── Helpers ───
   const isWorker = statut === 'worker';
@@ -103,7 +103,7 @@ function InscriptionForm() {
 
     if (isWorker || isParticulier || isAutoEnt) {
       if (!age) { setError("Âge obligatoire."); return; }
-      if (estTropJeune) { setError("⚠️ Vous devez avoir au moins 14 ans."); return; }
+      if (estTropJeune) { setError("⚠️ Vous devez avoir au moins 16 ans."); return; }
       if (!ville.trim()) { setError("Ville obligatoire."); return; }
 
       // Mineur : infos parent obligatoires
@@ -266,7 +266,7 @@ function InscriptionForm() {
           <>
             <Field label="Âge" required value={age} onChange={setAge} type="number" placeholder="Ex : 20" />
             {estTropJeune && (
-              <div style={errorBox}>⚠️ Vous devez avoir au moins 14 ans pour vous inscrire.</div>
+              <div style={errorBox}>⚠️ Vous devez avoir au moins 16 ans pour vous inscrire.</div>
             )}
             <Field label="Ville" required value={ville} onChange={setVille} placeholder="Ex : Paris, Lyon..." />
           </>
@@ -280,28 +280,14 @@ function InscriptionForm() {
                 <strong>ℹ️ Vous êtes mineur(e) ({ageNum} ans).</strong><br/>
                 Les informations de votre parent ou tuteur légal sont nécessaires pour valider votre compte.
               </p>
-              {ageNum < 16 ? (
-                <div style={{ background: 'rgba(254,243,199,0.7)', border: '1px solid #FCD34D', borderRadius: 8, padding: '10px 14px' }}>
-                  <p style={{ color: '#92400E', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>⚠️ Conditions de travail pour les 14-15 ans :</p>
-                  <ul style={{ color: '#92400E', fontSize: 12, lineHeight: 1.8, paddingLeft: 16, margin: 0 }}>
-                    <li>Uniquement pendant les <strong>vacances scolaires</strong> (au moins 2 semaines de repos consécutives)</li>
-                    <li>Maximum <strong>35h/semaine</strong> et <strong>7h/jour</strong></li>
-                    <li>Interdit de travailler entre <strong>22h et 6h</strong></li>
-                    <li>Missions dangereuses <strong>interdites</strong> (hauteur, produits chimiques, charges lourdes…)</li>
-                    <li>Autorisation parentale <strong>obligatoire</strong></li>
-                  </ul>
-                  <p style={{ color: '#92400E', fontSize: 12, marginTop: 6, fontStyle: 'italic' }}>Ces missions vous seront automatiquement bloquées sur la plateforme.</p>
-                </div>
-              ) : (
-                <div style={{ background: 'rgba(254,243,199,0.7)', border: '1px solid #FCD34D', borderRadius: 8, padding: '10px 14px' }}>
-                  <p style={{ color: '#92400E', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>ℹ️ Conditions de travail pour les 16-17 ans :</p>
-                  <ul style={{ color: '#92400E', fontSize: 12, lineHeight: 1.8, paddingLeft: 16, margin: 0 }}>
-                    <li>Maximum <strong>35h/semaine</strong></li>
-                    <li>Interdit entre <strong>22h et 6h</strong></li>
-                    <li>Certaines missions dangereuses restent <strong>interdites</strong></li>
-                  </ul>
-                </div>
-              )}
+              <div style={{ background: 'rgba(254,243,199,0.7)', border: '1px solid #FCD34D', borderRadius: 8, padding: '10px 14px' }}>
+                <p style={{ color: '#92400E', fontSize: 12, fontWeight: 700, marginBottom: 6 }}>ℹ️ Conditions de travail pour les 16-17 ans :</p>
+                <ul style={{ color: '#92400E', fontSize: 12, lineHeight: 1.8, paddingLeft: 16, margin: 0 }}>
+                  <li>Maximum <strong>35h/semaine</strong></li>
+                  <li>Interdit entre <strong>22h et 6h</strong></li>
+                  <li>Certaines missions dangereuses restent <strong>interdites</strong></li>
+                </ul>
+              </div>
             </div>
 
             <Separator label="Informations du parent / tuteur" />

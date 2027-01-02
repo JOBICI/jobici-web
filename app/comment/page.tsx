@@ -35,7 +35,7 @@ const FAQ = [
   },
   {
     q: "Les mineurs peuvent-ils utiliser Jobici ?",
-    a: "Oui, dès 14 ans avec autorisation parentale. Les missions des mineurs sont encadrées strictement conformément au Code du travail. Une réduction tarifaire est appliquée pour respecter le SMIC mineur."
+    a: "Oui, dès 16 ans avec autorisation parentale. Les missions des mineurs sont encadrées strictement conformément au Code du travail. Une réduction tarifaire est appliquée pour respecter le SMIC mineur."
   },
   {
     q: "Y a-t-il un engagement ?",

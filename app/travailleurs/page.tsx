@@ -82,8 +82,8 @@ export default function TravailleursPage() {
             <p>Trouvez des jobs flexibles pour votre planning.</p>
           </div>
           <div className="content-text">
-            <h2>Accessible dès 14 ans 🎓</h2>
-            <p>Vous êtes lycéen et cherchez un petit boulot ? Jobici vous permet de travailler dès <strong>14 ans avec autorisation parentale</strong>, dans le respect strict du Code du travail.</p>
+            <h2>Accessible dès 16 ans 🎓</h2>
+            <p>Vous êtes lycéen et cherchez un petit boulot ? Jobici vous permet de travailler dès <strong>16 ans avec autorisation parentale</strong>, dans le respect strict du Code du travail.</p>
             <ul>
               <li>Missions adaptées à votre âge</li>
               <li>Heures de travail limitées légalement</li>

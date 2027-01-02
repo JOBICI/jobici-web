@@ -62,11 +62,11 @@ export default function CGUPage() {
           <p style={pStyle}>L'inscription sur Jobici est ouverte :</p>
           <ul style={ulStyle}>
             <li>Aux personnes physiques majeures (18 ans ou plus)</li>
-            <li>Aux mineurs de 14 à 17 ans <strong>avec autorisation parentale écrite</strong></li>
+            <li>Aux mineurs de 16 à 17 ans <strong>avec autorisation parentale écrite</strong></li>
             <li>Aux personnes morales immatriculées au RCS</li>
           </ul>
           <p style={pStyle}>
-            <strong>L'inscription des mineurs de moins de 14 ans est strictement interdite</strong>,
+            <strong>L'inscription des mineurs de moins de 16 ans est strictement interdite</strong>,
             conformément au Code du travail (article L. 4153-1).
           </p>
 
@@ -152,10 +152,10 @@ export default function CGUPage() {
           </p>
 
           <h2 style={h2Style}>Article 8 — Mineurs</h2>
-          <p style={pStyle}>L'inscription des Mineurs (14-17 ans) est soumise à :</p>
+          <p style={pStyle}>L'inscription des Mineurs (16-17 ans) est soumise à :</p>
           <ul style={ulStyle}>
             <li>Une autorisation parentale écrite et signée</li>
-            <li>Une durée de travail limitée selon le Code du travail (max 7h/jour pour les 14-15 ans, 8h/jour pour les 16-17 ans)</li>
+            <li>Une durée de travail limitée selon le Code du travail (max 8h/jour, 35h/semaine)</li>
             <li>Une rémunération minimum respectant le SMIC mineur (-20% pour les moins de 17 ans, -10% pour les 17 ans)</li>
             <li>Une interdiction des travaux dangereux ou nocturnes (22h-6h)</li>
           </ul>

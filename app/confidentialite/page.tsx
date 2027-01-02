@@ -56,7 +56,7 @@ export default function ConfidentialitePage() {
             <li>Carte d'identité (pour vérification)</li>
           </ul>
 
-          <h3 style={h3Style}>2.2 Données pour les mineurs (14-17 ans)</h3>
+          <h3 style={h3Style}>2.2 Données pour les mineurs (16-17 ans)</h3>
           <ul style={ulStyle}>
             <li>Nom et prénom du parent ou tuteur légal</li>
             <li>Téléphone du parent</li>
@@ -192,12 +192,12 @@ export default function ConfidentialitePage() {
 
           <h2 style={h2Style}>11. Protection des mineurs</h2>
           <p style={pStyle}>
-            L'inscription des mineurs (14-17 ans) est soumise à une <strong>autorisation parentale signée</strong>.
+            L'inscription des mineurs (16-17 ans) est soumise à une <strong>autorisation parentale signée</strong>.
             Les missions confiées aux mineurs sont strictement encadrées par le Code du travail
             (durée, types de tâches, horaires).
           </p>
           <p style={pStyle}>
-            Aucun mineur de moins de 14 ans ne peut s'inscrire sur Jobici.
+            Aucun mineur de moins de 16 ans ne peut s'inscrire sur Jobici.
           </p>
 
           <h2 style={h2Style}>12. Modifications de la politique</h2>

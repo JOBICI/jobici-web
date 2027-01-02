@@ -90,7 +90,7 @@ export default function Home() {
           {audience === 'mission' ? (
             <>
               <h1>La bonne <span className="teal-text">mission</span>, au bon moment, près de chez vous 🎯</h1>
-              <p>Missions ponctuelles pour étudiants et jeunes actifs (dès 14 ans), publiées par des particuliers et des professionnels.</p>
+              <p>Missions ponctuelles pour étudiants et jeunes actifs (dès 16 ans), publiées par des particuliers et des professionnels.</p>
             </>
           ) : (
             <>

@@ -60,7 +60,7 @@ export default function PublierMissionPage() {
   const [conduiteEngin, setConduiteEngin] = useState(false);
 
   // Calcul automatique de l'âge minimum
-  const ageMinAuto = (estDangereuse || apres22h || impliqueAlcool || conduiteEngin) ? 18 : 14;
+  const ageMinAuto = (estDangereuse || apres22h || impliqueAlcool || conduiteEngin) ? 18 : 16;
   const [loading, setLoading]     = useState(false);
   const [error, setError]         = useState('');
 
